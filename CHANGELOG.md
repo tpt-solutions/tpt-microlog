@@ -20,8 +20,9 @@ across the workspace and the project is pre-1.0.
 
 ### Fixed
 
-- `tpt-microlog-transport` builds again: `tonic-build` is pinned to 0.12 (matching
-  `tonic` 0.12) and `sha2` to 0.10 (matching `hmac` 0.12).
+- `tpt-microlog-transport` builds again: `tonic-build` is 0.13 (matching `tonic` 0.13),
+  `sha2` is pinned to 0.10 (matching `hmac` 0.12), and `protoc` is bundled
+  (`protoc-bin-vendored`) so building from source needs no system `protobuf-compiler`.
 
 ### Added
 
@@ -66,7 +67,12 @@ across the workspace and the project is pre-1.0.
 - **Backends**: Grafana Loki, Splunk HEC, OTLP/HTTP, console, and
   fan-out/failover routing; named presets and TLS/proxy options.
 - **`tpt-log.toml` JSON Schema** and a validated [config gallery](docs/toml-gallery.md).
-- `examples/recipes/` and `examples/stacks/`.
+- `examples/recipes/` (including winston and zap migrations) and `examples/stacks/`
+  (ELK, Loki/Grafana, OpenTelemetry Collector, Prometheus/Grafana).
+- Examples: a tested Cloudflare Worker, a Next.js App Router example, and an axum
+  service with request-scoped trace context.
+- `templates/`: Python and Node.js batch-worker starters (exit codes 0/1/2, `shutdown()`
+  before exit) and a Kubernetes Job manifest.
 - `Config`/FFI: `tpt_log_create_from_toml`; Python options for sampling by
   level, durability, queue policy, presets and more.
 - CI: OS matrix, MSRV (1.89), Python/Go/WASM smoke tests, benchmark regression

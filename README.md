@@ -101,12 +101,18 @@ WASM notes: there is no filesystem in the browser, so the WAL is unavailable and
 ### Go
 
 ```go
-import microlog "github.com/tpt-solutions/tpt-microlog-go"
+import microlog "github.com/tpt-solutions/tpt-microlog/tpt-log-go"
 
-log := microlog.New(microlog.Config{
+log, err := microlog.New(microlog.Config{
     Backend: "datadog",
     ApiKey:  "your-api-key",
+    Service: "checkout-api",
 })
+if err != nil {
+    panic(err)
+}
+defer log.Close()
+
 log.Info("User logged in", map[string]any{"user_id": 123})
 log.Metric("cpu_usage", 42.5, map[string]string{"host": "server-01"})
 log.Shutdown()
@@ -153,7 +159,7 @@ Configuration is layered: code overrides > `TPT_LOG_*` environment variables > `
 
 ```toml
 # tpt-log.toml
-backend = "datadog"          # none|console|http|datadog|elasticsearch|cloudwatch|loki|splunk|otlp-http|grpc|prometheus|udp|tcp|file|fanout
+backend = "datadog"          # none|console|custom|datadog|elasticsearch|cloudwatch|loki|splunk|otlp-http|grpc|prometheus|udp|tcp|file|fanout
 service = "checkout-api"
 endpoint = "https://logs.example.com/v1"
 batch_size = 100             # entries per batch
@@ -172,7 +178,7 @@ The full documentation (quickstarts per language, backend cookbook, delivery gua
 
 More ready-made configurations live in the [`tpt-log.toml` gallery](docs/toml-gallery.md), and a [JSON Schema](tpt-microlog-core/tpt-log.schema.json) gives editors completion and validation.
 
-Key environment variables: `TPT_LOG_CONFIG` (explicit config file path), `TPT_LOG_BACKEND`, `TPT_LOG_ENDPOINT`, `TPT_LOG_API_KEY`, `TPT_LOG_SERVICE`, `TPT_LOG_BATCH_SIZE`, `TPT_LOG_FLUSH_INTERVAL_MS`, `TPT_LOG_QUEUE_CAPACITY`, `TPT_LOG_QUEUE_FULL_POLICY`, `TPT_LOG_DURABILITY`, `TPT_LOG_SHUTDOWN_TIMEOUT_MS`, `TPT_LOG_WAL_ENABLED`, `TPT_LOG_WAL_DIR`, `TPT_LOG_WAL_RETRY_INTERVAL_MS`, `TPT_LOG_MIN_LEVEL`, `TPT_LOG_SAMPLE_RATE`, `TPT_LOG_ENRICHMENT`, `TPT_LOG_ENRICH_ENV_VARS`, `TPT_LOG_FAST_MODE`, `TPT_LOG_FILE_PATH`, `TPT_LOG_NET_ENDPOINT`, `TPT_LOG_GRPC_ENDPOINT`, `TPT_LOG_EXTRA_HEADERS`, `TPT_LOG_PROMETHEUS_BIND`, `TPT_LOG_AWS_REGION`, `TPT_LOG_AWS_ACCESS_KEY`, `TPT_LOG_AWS_SECRET_KEY`, `TPT_LOG_AWS_LOG_GROUP`, `TPT_LOG_AWS_LOG_STREAM`.
+Key environment variables: `TPT_LOG_CONFIG` (explicit config file path), `TPT_LOG_PRESET`, `TPT_LOG_BACKEND`, `TPT_LOG_BACKENDS` and `TPT_LOG_FAILOVER` (fan-out routing), `TPT_LOG_ENDPOINT`, `TPT_LOG_API_KEY`, `TPT_LOG_SERVICE`, `TPT_LOG_BATCH_SIZE`, `TPT_LOG_FLUSH_INTERVAL_MS`, `TPT_LOG_MAX_RETRIES`, `TPT_LOG_QUEUE_CAPACITY`, `TPT_LOG_QUEUE_FULL_POLICY`, `TPT_LOG_DURABILITY`, `TPT_LOG_SHUTDOWN_TIMEOUT_MS`, `TPT_LOG_WAL_ENABLED`, `TPT_LOG_WAL_DIR`, `TPT_LOG_WAL_RETRY_INTERVAL_MS`, `TPT_LOG_MIN_LEVEL`, `TPT_LOG_SAMPLE_RATE`, `TPT_LOG_DEDUP_WINDOW_MS`, `TPT_LOG_RATE_LIMIT_PER_SEC`, `TPT_LOG_REDACT_KEYS`, `TPT_LOG_REDACT_BUILTIN`, `TPT_LOG_HEALTH_BIND`, `TPT_LOG_ENRICHMENT`, `TPT_LOG_ENRICH_ENV_VARS`, `TPT_LOG_FAST_MODE`, `TPT_LOG_FILE_PATH`, `TPT_LOG_NET_ENDPOINT`, `TPT_LOG_GRPC_ENDPOINT`, `TPT_LOG_EXTRA_HEADERS`, `TPT_LOG_PROMETHEUS_BIND`, `TPT_LOG_AWS_REGION`, `TPT_LOG_AWS_ACCESS_KEY`, `TPT_LOG_AWS_SECRET_KEY`, `TPT_LOG_AWS_LOG_GROUP`, `TPT_LOG_AWS_LOG_STREAM`. The [JSON Schema](tpt-microlog-core/tpt-log.schema.json) lists every key.
 
 Config files are discovered in this order: `$TPT_LOG_CONFIG`, then `./tpt-log.toml`, then `~/.config/tpt-microlog/tpt-log.toml` (`%APPDATA%\tpt-microlog` on Windows), then `/etc/tpt-microlog/tpt-log.toml`. Parse errors and unknown keys are reported on stderr — a typo can never silently disable a feature. Secret values (`api_key`, `aws_secret_key`) are redacted in `Debug`/serde output.
 
@@ -224,6 +230,7 @@ Remaining resource targets (validated by design and covered by tests, not yet tr
 | [`tpt-microlog-cli/`](tpt-microlog-cli/) | The `tpt-microlog` command line: `init`, `doctor`, `wal`, `tail`, `send-test` |
 | [`tpt-microlog-agent/`](tpt-microlog-agent/) | `tpt-microlog-agent`: a sidecar that accepts logs over UDP/TCP/HTTP/Unix socket for languages without a binding |
 | [`examples/`](examples/) | Runnable examples, [recipes](examples/recipes/) and [observability stacks](examples/stacks/) |
+| [`templates/`](templates/) | Starter projects: Python and Node.js batch workers, and a Kubernetes Job |
 | [`docs/`](docs/) | [`tpt-log.toml` gallery](docs/toml-gallery.md) |
 | `.github/workflows/` | CI (OS matrix, MSRV, clippy, fmt, cargo-deny, Python/Go/WASM smoke tests, benchmark regression) and PyPI/npm publish pipelines |
 
@@ -239,6 +246,8 @@ Each package carries its own README and CHANGELOG:
 | `tpt-microlog-py` | [README](tpt-microlog-py/README.md) | [CHANGELOG](tpt-microlog-py/CHANGELOG.md) |
 | `tpt-microlog-wasm` | [README](tpt-microlog-wasm/README.md) | [CHANGELOG](tpt-microlog-wasm/CHANGELOG.md) |
 | `tpt-log-go` | [README](tpt-log-go/README.md) | [CHANGELOG](tpt-log-go/CHANGELOG.md) |
+| `tpt-microlog-agent` | [README](tpt-microlog-agent/README.md) | [CHANGELOG](tpt-microlog-agent/CHANGELOG.md) |
+| `tpt-microlog-cli` | [README](tpt-microlog-cli/README.md) | [CHANGELOG](tpt-microlog-cli/CHANGELOG.md) |
 
 Release notes that affect several crates are summarized in the section above;
 consult the individual changelogs for crate-specific detail.
