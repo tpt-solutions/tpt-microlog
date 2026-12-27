@@ -9,6 +9,10 @@ C ABI changes are treated as breaking and will require a major version bump.
 
 ## [Unreleased]
 
+### Changed — dependencies
+
+- Dropped the direct `parking_lot` dependency. No C ABI change.
+
 ### Changed — crate rename
 
 - Renamed the package `tpt-log-ffi` to `tpt-microlog-ffi`. The library artifact stays
