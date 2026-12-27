@@ -14,6 +14,6 @@ tags as labels); log lines are ignored by this backend. On Docker Desktop
 (macOS/Windows) `host.docker.internal` resolves natively; on Linux the compose
 file maps it with `host-gateway`.
 
-> **Status: the app side is tested.** `demo.py` was run against this
-> `tpt-log.toml` and `/metrics` was scraped. The compose stack, Prometheus
-> config and Grafana provisioning were syntax-checked only.
+> **Status: verified** with Prometheus 2.55.0 and Grafana 11.2.0 on Docker Desktop. Prometheus
+> marked the `tpt-microlog-demo` target UP, the `demo_queue_depth` series were queried from
+> Prometheus and from Grafana's Prometheus data source, and the dashboard is provisioned.

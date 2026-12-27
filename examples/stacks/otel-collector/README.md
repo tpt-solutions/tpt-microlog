@@ -10,4 +10,6 @@ Replace the `debug` exporter in `otel-collector.yaml` with whatever backend you
 actually use (Loki, a vendor exporter, ...); tpt-microlog only needs to reach
 the OTLP receiver.
 
-> **Status: untested.** Syntax-checked only; the stack has not been started.
+> **Status: verified** with `otel/opentelemetry-collector-contrib` 0.111.0 on Docker Desktop.
+> Over gRPC (the default preset) and over OTLP/HTTP, the collector printed the records with
+> their bodies, severities and `service.name`.
