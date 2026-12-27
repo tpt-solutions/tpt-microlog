@@ -189,7 +189,7 @@
 
 ### Examples & templates
 - [x] `examples/stacks/`: ELK, Loki+Grafana, OTel Collector, Prometheus+Grafana (docker-compose + dashboards) — configs written; only the Prometheus app side verified, containers not started
-- [ ] `examples/frameworks/`: FastAPI, Flask, Django, Express, Next.js, Gin, net/http, Axum, AWS Lambda, Cloudflare Worker, CLI tool
+- [x] `examples/frameworks/`: FastAPI, Flask, Django, Express, Next.js, Gin, net/http, Axum, AWS Lambda, Cloudflare Worker, CLI tool (all tested locally; Cloudflare Worker also run under `wrangler dev`, Next.js also run under `next start`)
 - [x] `examples/recipes/`: request-id correlation, PII redaction, sampling noisy DEBUG, offline-first WAL demo, migration from `logging`
 - [ ] Recipes: migration from winston and zap
 - [ ] Starter templates per language (cookiecutter/degit), GitHub template repo, `.env.example`, Dockerfile + K8s ConfigMap/Helm snippets
