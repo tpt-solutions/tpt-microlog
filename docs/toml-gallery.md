@@ -1,14 +1,14 @@
 # `tpt-log.toml` gallery
 
 Copy-paste starting points for common situations. Every block on this page is
-parsed and validated by the test suite (`tpt-log-core/tests/toml_gallery.rs`),
+parsed and validated by the test suite (`tpt-microlog-core/tests/toml_gallery.rs`),
 so keys and values stay current. Placeholders such as `<your-key>` must be
 replaced; prefer `TPT_LOG_API_KEY` or your secret manager over committing keys.
 
 Add this first line for editor completion and validation:
 
 ```
-#:schema https://raw.githubusercontent.com/tpt-solutions/tpt-microlog/master/tpt-log-core/tpt-log.schema.json
+#:schema https://raw.githubusercontent.com/tpt-solutions/tpt-microlog/master/tpt-microlog-core/tpt-log.schema.json
 ```
 
 Layering is code overrides > `TPT_LOG_*` environment > `tpt-log.toml` > defaults.

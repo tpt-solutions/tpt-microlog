@@ -1,38 +1,38 @@
-# tpt-log-core
+# tpt-microlog-core
 
 Core logging engine for [tpt-microlog](https://github.com/tpt-solutions/tpt-microlog) — the microscopic telemetry & log router.
 
-`tpt-log-core` is a pure-Rust, transport-agnostic logging pipeline. It owns the
+`tpt-microlog-core` is a pure-Rust, transport-agnostic logging pipeline. It owns the
 hot path (lock-free ingestion), background batching, zstd compression, the
 write-ahead log (WAL), exponential-backoff retry, and level filtering,
 sampling, and enrichment. Network transports live in
-[`tpt-log-transport`](../tpt-log-transport) and plug in through the `Transport`
+[`tpt-microlog-transport`](../tpt-microlog-transport) and plug in through the `Transport`
 trait, so this crate builds and tests without any network dependency.
 
-- **API docs:** <https://docs.rs/tpt-log-core>
-- **Repository:** <https://github.com/tpt-solutions/tpt-microlog/tree/master/tpt-log-core>
+- **API docs:** <https://docs.rs/tpt-microlog-core>
+- **Repository:** <https://github.com/tpt-solutions/tpt-microlog/tree/master/tpt-microlog-core>
 
 ## Install
 
 ```toml
 [dependencies]
-tpt-log-core = "0.1"
+tpt-microlog-core = "0.1"
 ```
 
 You also need a transport to actually deliver batches. For a complete setup:
 
 ```toml
 [dependencies]
-tpt-log-core = "0.1"
-tpt-log-transport = "0.1"
+tpt-microlog-core = "0.1"
+tpt-microlog-transport = "0.1"
 ```
 
 ## Usage
 
 ```rust
 use std::sync::Arc;
-use tpt_log_core::{Config, MicroLog, Transport};
-use tpt_log_transport::build_transport;
+use tpt_microlog_core::{Config, MicroLog, Transport};
+use tpt_microlog_transport::build_transport;
 
 let config = Config::from_toml_str(r#"
     backend = "datadog"
@@ -49,11 +49,11 @@ log.metric("cpu_usage", 42.5, None);
 log.shutdown();
 ```
 
-Without `tpt-log-transport`, bring your own [`Transport`] implementation:
+Without `tpt-microlog-transport`, bring your own [`Transport`] implementation:
 
 ```rust
 use std::sync::Arc;
-use tpt_log_core::{CompressedBatch, Config, MicroLog, Transport, TransportError};
+use tpt_microlog_core::{CompressedBatch, Config, MicroLog, Transport, TransportError};
 
 struct StdoutTransport;
 
@@ -75,7 +75,7 @@ log.shutdown();
 For tests, `with_spy` hands you a `SpyTransport` that records every batch:
 
 ```rust
-use tpt_log_core::{Config, MicroLog};
+use tpt_microlog_core::{Config, MicroLog};
 
 let (log, spy) = MicroLog::with_spy(Config::default());
 log.info("captured");
@@ -106,7 +106,7 @@ log.info(msg) -> LogQueue (bounded MPSC)
 
 Layering is **code overrides > `TPT_LOG_*` env vars > `tpt-log.toml` > defaults**.
 
-Editor completion and validation: add `#:schema https://raw.githubusercontent.com/tpt-solutions/tpt-microlog/master/tpt-log-core/tpt-log.schema.json`
+Editor completion and validation: add `#:schema https://raw.githubusercontent.com/tpt-solutions/tpt-microlog/master/tpt-microlog-core/tpt-log.schema.json`
 as the first line (Taplo / Even Better TOML), or point your editor at
 [`tpt-log.schema.json`](tpt-log.schema.json). `tpt-microlog init` adds it for you.
 
@@ -157,8 +157,8 @@ Entries serialize to JSON via serde, with `message`, `level`, `log_type`,
 
 ```rust
 use std::sync::Arc;
-use tpt_log_core::{install_panic_hook, mlog};
-use tpt_log_transport::Builder;
+use tpt_microlog_core::{install_panic_hook, mlog};
+use tpt_microlog_transport::Builder;
 
 let log: Arc<_> = Builder::new()                // config file + TPT_LOG_* env
     .backend("datadog").api_key("...").service("checkout")
@@ -170,12 +170,12 @@ mlog!(log, Info, "user logged in", user_id = 123, ip = "1.2.3.4");
 ```
 
 - **`tracing`** (feature `tracing`): `MicroLogLayer::new(log).with_spans(true)`
-  in `tpt_log_core::integrations::tracing_layer`. Events become entries with
+  in `tpt_microlog_core::integrations::tracing_layer`. Events become entries with
   their fields, target and enclosing spans as metadata; closed spans can be
   recorded as trace spans.
 - **`log`** (feature `log`): `integrations::log_facade::init(log, LevelFilter::Info)`.
 - Records from the delivery stack itself (`hyper`, `reqwest`, `rustls`,
-  `tonic`, ... and every `tpt_log_*` crate) are never forwarded, so network
+  `tonic`, ... and every `tpt_microlog_*` crate) are never forwarded, so network
   chatter cannot feed back into the next batch.
 - The integrations take an `Arc<MicroLog>` because dropping a `MicroLog`
   shuts it down.
@@ -189,11 +189,18 @@ mlog!(log, Info, "user logged in", user_id = 123, ip = "1.2.3.4");
 ## Benchmark
 
 ```sh
-cargo run --release -p tpt-log-core --example throughput -- 1000000
+cargo run --release -p tpt-microlog-core --example throughput -- 1000000
 ```
 
 Measured ~450,000 logs/sec ingest on the `none` backend (release build,
 development laptop) against a > 100,000 logs/sec target.
+
+## Changelog and compatibility
+
+Release notes for this crate are in [CHANGELOG.md](CHANGELOG.md); the
+workspace-wide summary is in the [root changelog](../CHANGELOG.md). Minimum
+supported Rust version: 1.89. Bugs and feature requests go to the issue tracker;
+see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## License
 

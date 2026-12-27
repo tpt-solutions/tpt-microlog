@@ -1,10 +1,10 @@
 # C and C++
 
-Build the library and use the header in `tpt-log-ffi/include/tpt_microlog.h`:
+Build the library and use the header in `tpt-microlog-ffi/include/tpt_microlog.h`:
 
 ```sh
-cargo build --release -p tpt-log-ffi        # target/release/libtpt_log_ffi.{a,so,dylib}
-cc app.c -Itpt-log-ffi/include -Ltarget/release -ltpt_log_ffi -lm -ldl -lpthread -o app
+cargo build --release -p tpt-microlog-ffi        # target/release/libtpt_log_ffi.{a,so,dylib}
+cc app.c -Itpt-microlog-ffi/include -Ltarget/release -ltpt_log_ffi -lm -ldl -lpthread -o app
 ```
 
 (On macOS add `-framework Security -framework CoreFoundation -lresolv`; on

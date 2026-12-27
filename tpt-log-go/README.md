@@ -3,7 +3,7 @@
 Go binding for [tpt-microlog](https://github.com/tpt-solutions/tpt-microlog) — the microscopic telemetry & log router.
 
 This module is a thin [cgo](https://pkg.go.dev/cmd/cgo) wrapper over the native
-[`tpt-log-ffi`](../tpt-log-ffi) C ABI. All batching, compression, retry, and
+[`tpt-microlog-ffi`](../tpt-microlog-ffi) C ABI. All batching, compression, retry, and
 write-ahead log behaviour comes from the Rust engine; this package only converts
 Go values into C calls and surfaces errors.
 
@@ -48,7 +48,7 @@ needed.
 ### Option 2: build it yourself
 
 ```sh
-cargo build --release -p tpt-log-ffi
+cargo build --release -p tpt-microlog-ffi
 export CGO_LDFLAGS="-L$PWD/target/release"
 ```
 
@@ -57,7 +57,7 @@ The directory also contains the shared library; to force static linking add
 own directory. On Windows use the GNU toolchain (cgo needs `gcc`):
 
 ```sh
-cargo build --release -p tpt-log-ffi --target x86_64-pc-windows-gnu
+cargo build --release -p tpt-microlog-ffi --target x86_64-pc-windows-gnu
 export CGO_LDFLAGS="-L$PWD/target/x86_64-pc-windows-gnu/release -Wl,-Bstatic -ltpt_log_ffi -Wl,-Bdynamic"
 ```
 

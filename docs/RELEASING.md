@@ -10,11 +10,11 @@ are separate, deliberately manual workflows (`publish-py.yml`,
 python scripts/release.py 0.2.0 --dry-run    # see what would change
 python scripts/release.py 0.2.0              # do it
 git diff                                      # review
-cargo test --workspace --exclude tpt-log-py
+cargo test --workspace --exclude tpt-microlog-py
 ```
 
 The script bumps, in one pass: `[workspace.package]` version, the `version = ".."`
-on the `tpt-log-core`/`tpt-log-transport` path dependencies, `package.json`, the
+on the `tpt-microlog-core`/`tpt-microlog-transport` path dependencies, `package.json`, the
 Python `__version__`, the Go README's fetch example and `Cargo.lock`; and it
 rolls every `CHANGELOG.md`'s `## [Unreleased]` into `## [0.2.0] - <date>`. It
 refuses a version that is not newer, drifted versions, and an empty root

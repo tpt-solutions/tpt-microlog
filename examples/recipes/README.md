@@ -2,7 +2,7 @@
 
 Small, runnable answers to common questions. Every script asserts its own
 result, so they are also exercised by CI. Install the Python binding first
-(`pip install tpt-microlog`, or `maturin develop` in `tpt-log-py`).
+(`pip install tpt-microlog`, or `maturin develop` in `tpt-microlog-py`).
 
 | Recipe | Shows |
 | --- | --- |

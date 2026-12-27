@@ -69,7 +69,7 @@ with log.trace_span("handle_request", traceparent=headers.get("traceparent")) as
     log.info("charging card")        # trace_id / span_id attached automatically
 ```
 
-In Rust use `tpt_log_core::trace::start_span`, or the `tracing` layer, which
+In Rust use `tpt_microlog_core::trace::start_span`, or the `tracing` layer, which
 attaches the ids of the span an event is actually in (the right choice for
 async code). Python's `trace_span` follows asyncio tasks as well as threads.
 

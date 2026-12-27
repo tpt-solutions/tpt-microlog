@@ -1,11 +1,23 @@
 # Changelog
 
-All notable changes to `tpt-log-transport` are documented in this file.
+All notable changes to `tpt-microlog-transport` are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this crate adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Changed â crate rename
+
+- Renamed the package `tpt-log-transport` to `tpt-microlog-transport`; the Rust import
+  path is now `tpt_microlog_transport`.
+
+### Fixed â build
+
+- The build script uses `tonic-build` 0.12, matching `tonic` 0.12. The 0.14 release
+  removed `tonic_build::configure()`, so the crate did not compile.
+- `sha2` is pinned to 0.10 to match `hmac` 0.12. With `sha2` 0.11 the SigV4 signer
+  did not compile (`digest` version mismatch).
 
 ### Changed — Phase 10 adapter correctness
 
@@ -70,7 +82,7 @@ Initial release of the transport layer.
 ### Added
 
 - `build_transport` / `describe`: config-to-transport factory with validation
-  for every backend name in `tpt_log_core::config::backend`.
+  for every backend name in `tpt_microlog_core::config::backend`.
 - `HttpTransport` with `BodyMode` variants, a pooled blocking `reqwest` client
   over `rustls-tls`, and centralized transient/permanent failure
   classification in `http::request_once`.

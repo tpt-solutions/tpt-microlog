@@ -1,11 +1,19 @@
 # Changelog
 
-All notable changes to `tpt-log-core` are documented in this file.
+All notable changes to `tpt-microlog-core` are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this crate adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Changed â crate rename
+
+- Renamed the package `tpt-log-core` to `tpt-microlog-core`; the Rust import path is now
+  `tpt_microlog_core`. The crate directory moved to `tpt-microlog-core/`.
+- Fixed: the tracing and `log` integrations skip records from every tpt-microlog crate
+  by their `tpt_microlog_*` target prefix (the `tpt_log_*` check was not updated and
+  would have let internal records feed back into the pipeline).
 
 ### Changed — Phase 10 adapter correctness
 

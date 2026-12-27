@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to `tpt-log-py` are documented in this file.
+All notable changes to `tpt-microlog-py` are documented in this file.
 
 This crate is published to PyPI as the `tpt-microlog` package; versions are
 shared across the whole tpt-microlog workspace. The format is based on
@@ -8,6 +8,11 @@ shared across the whole tpt-microlog workspace. The format is based on
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Changed â crate rename
+
+- Renamed the package `tpt-log-py` to `tpt-microlog-py`. The Python import path
+  (`tpt_microlog`) and the `tpt_microlog._native` module are unchanged.
 
 ### Changed — Phase 10 adapter correctness
 

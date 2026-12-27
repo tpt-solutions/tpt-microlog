@@ -5,7 +5,7 @@ toolchain):
 
 ```sh
 pip install maturin
-cd tpt-log-py && maturin develop --release
+cd tpt-microlog-py && maturin develop --release
 ```
 
 ## A first logger

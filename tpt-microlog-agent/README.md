@@ -13,7 +13,7 @@ your app --UDP/TCP/HTTP/unix--> tpt-microlog-agent --batch+zstd+WAL+retry--> Dat
 ## Run it
 
 ```sh
-cargo build --release -p tpt-log-agent
+cargo build --release -p tpt-microlog-agent
 TPT_LOG_BACKEND=loki TPT_LOG_ENDPOINT=http://localhost:3100 \
   target/release/tpt-microlog-agent --udp 127.0.0.1:5514 --http 127.0.0.1:8686
 ```
@@ -70,11 +70,11 @@ not lose accepted records.
 ## Containers
 
 ```dockerfile
-# tpt-log-agent/Dockerfile (build from the repository root)
+# tpt-microlog-agent/Dockerfile (build from the repository root)
 FROM rust:1.89 AS build
 WORKDIR /src
 COPY . .
-RUN cargo build --release -p tpt-log-agent
+RUN cargo build --release -p tpt-microlog-agent
 
 FROM debian:bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
@@ -102,3 +102,15 @@ containers:
 > **Status:** the agent is covered by end-to-end tests over real UDP, TCP,
 > HTTP and (on Unix) socket connections. The Dockerfile and the Kubernetes
 > snippet have not been built or applied.
+
+## Changelog and compatibility
+
+Release notes for this crate are in [CHANGELOG.md](CHANGELOG.md); the
+workspace-wide summary is in the [root changelog](../CHANGELOG.md). Minimum
+supported Rust version: 1.89. Bugs and feature requests go to the issue tracker;
+see [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+## License
+
+Dual-licensed under [MIT](https://github.com/tpt-solutions/tpt-microlog/blob/master/LICENSE-MIT) or [Apache-2.0](https://github.com/tpt-solutions/tpt-microlog/blob/master/LICENSE-APACHE),
+at your option.

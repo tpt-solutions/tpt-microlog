@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to `tpt-log-wasm` are documented in this file.
+All notable changes to `tpt-microlog-wasm` are documented in this file.
 
 This crate is published to npm as the `tpt-microlog` package; versions are
 shared across the whole tpt-microlog workspace. The format is based on
@@ -8,6 +8,12 @@ shared across the whole tpt-microlog workspace. The format is based on
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Changed â crate rename
+
+- Renamed the package `tpt-log-wasm` to `tpt-microlog-wasm`. The library artifact stays
+  `tpt_log_wasm` (pinned with `[lib] name`), so the npm `dist/tpt_log_wasm*` files and
+  their import paths are unchanged.
 
 ### Added
 

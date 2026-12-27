@@ -5,7 +5,7 @@ For PHP, Ruby, shell scripts and anything else without a binding, run
 the same batching, compression, WAL and retries as the library.
 
 ```sh
-cargo build --release -p tpt-log-agent
+cargo build --release -p tpt-microlog-agent
 TPT_LOG_BACKEND=loki TPT_LOG_ENDPOINT=http://localhost:3100 \
   target/release/tpt-microlog-agent --udp 127.0.0.1:5514 --http 127.0.0.1:8686
 ```
@@ -24,4 +24,4 @@ Choose the transport by how much you can afford to lose: UDP is fire-and-forget
 (the kernel drops what the agent cannot read in time); TCP, HTTP and Unix
 sockets apply back-pressure instead. Full details, including a Dockerfile and a
 Kubernetes sidecar snippet, are in the
-[agent README](https://github.com/tpt-solutions/tpt-microlog/blob/master/tpt-log-agent/README.md).
+[agent README](https://github.com/tpt-solutions/tpt-microlog/blob/master/tpt-microlog-agent/README.md).

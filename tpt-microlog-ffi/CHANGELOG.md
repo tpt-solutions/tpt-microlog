@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to `tpt-log-ffi` are documented in this file.
+All notable changes to `tpt-microlog-ffi` are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this crate adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -8,6 +8,12 @@ and this crate adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 C ABI changes are treated as breaking and will require a major version bump.
 
 ## [Unreleased]
+
+### Changed â crate rename
+
+- Renamed the package `tpt-log-ffi` to `tpt-microlog-ffi`. The library artifact stays
+  `libtpt_log_ffi` (pinned with `[lib] name`), and every `tpt_log_*` C symbol is
+  unchanged, so the C ABI and the Go module are unaffected.
 
 ### Changed — Phase 9 reliability hardening
 

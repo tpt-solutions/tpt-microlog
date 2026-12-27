@@ -1,32 +1,32 @@
-# tpt-log-transport
+# tpt-microlog-transport
 
 Delivery backends for [tpt-microlog](https://github.com/tpt-solutions/tpt-microlog) — the microscopic telemetry & log router.
 
-`tpt-log-transport` implements the `tpt_log_core::Transport` trait for every
+`tpt-microlog-transport` implements the `tpt_microlog_core::Transport` trait for every
 supported backend and provides `build_transport`, a config-to-transport factory
-that picks the right implementation from a [`tpt_log_core::Config`].
+that picks the right implementation from a [`tpt_microlog_core::Config`].
 
 The `Transport` contract is deliberately **blocking and runtime-free**: delivery
 runs on the core's background worker thread, and retries, WAL persistence, and
-graceful shutdown stay in [`tpt-log-core`](../tpt-log-core). This crate only
+graceful shutdown stay in [`tpt-microlog-core`](../tpt-microlog-core). This crate only
 formats the wire protocol and performs I/O.
 
-- **API docs:** <https://docs.rs/tpt-log-transport>
-- **Repository:** <https://github.com/tpt-solutions/tpt-microlog/tree/master/tpt-log-transport>
+- **API docs:** <https://docs.rs/tpt-microlog-transport>
+- **Repository:** <https://github.com/tpt-solutions/tpt-microlog/tree/master/tpt-microlog-transport>
 
 ## Install
 
 ```toml
 [dependencies]
-tpt-log-transport = "0.1"
+tpt-microlog-transport = "0.1"
 ```
 
 ## Usage
 
 ```rust
 use std::sync::Arc;
-use tpt_log_core::{Config, MicroLog};
-use tpt_log_transport::build_transport;
+use tpt_microlog_core::{Config, MicroLog};
+use tpt_microlog_transport::build_transport;
 
 let config = Config::from_toml_str(r#"
     backend = "datadog"
@@ -66,7 +66,7 @@ without an `api_key`, or a `grpc` backend without a `grpc_endpoint`).
 Implement `Transport` directly instead of using the factory:
 
 ```rust
-use tpt_log_core::{CompressedBatch, Transport, TransportError};
+use tpt_microlog_core::{CompressedBatch, Transport, TransportError};
 
 struct MyTransport;
 
@@ -109,13 +109,20 @@ format:
 ## Development
 
 ```sh
-cargo build -p tpt-log-transport
-cargo test -p tpt-log-transport
+cargo build -p tpt-microlog-transport
+cargo test -p tpt-microlog-transport
 ```
 
 `build.rs` compiles the vendored OpenTelemetry proto definitions from
 `proto/opentelemetry/` into `src/gen.rs` at build time via `tonic-build`, so no
 network access is required at build time.
+
+## Changelog and compatibility
+
+Release notes for this crate are in [CHANGELOG.md](CHANGELOG.md); the
+workspace-wide summary is in the [root changelog](../CHANGELOG.md). Minimum
+supported Rust version: 1.89. Bugs and feature requests go to the issue tracker;
+see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## License
 

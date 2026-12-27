@@ -53,7 +53,7 @@ npm install tpt-microlog
 go get github.com/tpt-solutions/tpt-microlog/tpt-log-go   # + a prebuilt native library, see tpt-log-go/README.md
 
 # Rust
-cargo add tpt-log-core tpt-log-transport
+cargo add tpt-microlog-core tpt-microlog-transport
 ```
 
 ## Usage
@@ -112,7 +112,7 @@ log.Metric("cpu_usage", 42.5, map[string]string{"host": "server-01"})
 log.Shutdown()
 ```
 
-The Go module wraps the C ABI in `tpt-log-ffi`; you need the native library built once per platform (see [examples/go](examples/go)).
+The Go module wraps the C ABI in `tpt-microlog-ffi`; you need the native library built once per platform (see [examples/go](examples/go)).
 
 ### C / C++
 
@@ -136,8 +136,8 @@ int main(void) {
 
 ```rust
 use std::sync::Arc;
-use tpt_log_core::{Config, MicroLog};
-use tpt_log_transport::build_transport;
+use tpt_microlog_core::{Config, MicroLog};
+use tpt_microlog_transport::build_transport;
 
 let cfg = Config::from_toml_str(r#"backend = "datadog""#)?;
 let transport = build_transport(&cfg)?;
@@ -170,7 +170,7 @@ wal_max_size_bytes = 104857600
 
 The full documentation (quickstarts per language, backend cookbook, delivery guarantees explained, troubleshooting, benchmark methodology) is an [mdBook](docs/book) — `mdbook build docs/book`.
 
-More ready-made configurations live in the [`tpt-log.toml` gallery](docs/toml-gallery.md), and a [JSON Schema](tpt-log-core/tpt-log.schema.json) gives editors completion and validation.
+More ready-made configurations live in the [`tpt-log.toml` gallery](docs/toml-gallery.md), and a [JSON Schema](tpt-microlog-core/tpt-log.schema.json) gives editors completion and validation.
 
 Key environment variables: `TPT_LOG_CONFIG` (explicit config file path), `TPT_LOG_BACKEND`, `TPT_LOG_ENDPOINT`, `TPT_LOG_API_KEY`, `TPT_LOG_SERVICE`, `TPT_LOG_BATCH_SIZE`, `TPT_LOG_FLUSH_INTERVAL_MS`, `TPT_LOG_QUEUE_CAPACITY`, `TPT_LOG_QUEUE_FULL_POLICY`, `TPT_LOG_DURABILITY`, `TPT_LOG_SHUTDOWN_TIMEOUT_MS`, `TPT_LOG_WAL_ENABLED`, `TPT_LOG_WAL_DIR`, `TPT_LOG_WAL_RETRY_INTERVAL_MS`, `TPT_LOG_MIN_LEVEL`, `TPT_LOG_SAMPLE_RATE`, `TPT_LOG_ENRICHMENT`, `TPT_LOG_ENRICH_ENV_VARS`, `TPT_LOG_FAST_MODE`, `TPT_LOG_FILE_PATH`, `TPT_LOG_NET_ENDPOINT`, `TPT_LOG_GRPC_ENDPOINT`, `TPT_LOG_EXTRA_HEADERS`, `TPT_LOG_PROMETHEUS_BIND`, `TPT_LOG_AWS_REGION`, `TPT_LOG_AWS_ACCESS_KEY`, `TPT_LOG_AWS_SECRET_KEY`, `TPT_LOG_AWS_LOG_GROUP`, `TPT_LOG_AWS_LOG_STREAM`.
 
@@ -206,7 +206,7 @@ Spec targets and measured results (1 M entries, `none` backend, release build; r
 Reproduce the benchmark:
 
 ```sh
-cargo run --release -p tpt-log-core --example throughput -- 1000000
+cargo run --release -p tpt-microlog-core --example throughput -- 1000000
 ```
 
 Remaining resource targets (validated by design and covered by tests, not yet tracked by CI dashboards): < 20 MB constant memory, < 2 % CPU, > 10x zstd compression ratio, at-least-once delivery on graceful shutdown via WAL replay/spill.
@@ -215,14 +215,14 @@ Remaining resource targets (validated by design and covered by tests, not yet tr
 
 | Path | Purpose |
 | --- | --- |
-| [`tpt-log-core/`](tpt-log-core/) | Pure Rust engine: lock-free queue, batching, zstd, WAL, retry, filtering/sampling/enrichment |
-| [`tpt-log-transport/`](tpt-log-transport/) | Datadog / Elasticsearch / CloudWatch / Loki / Splunk / Prometheus adapters, OTLP (gRPC + HTTP), generic HTTP, UDP, TCP, console, rotating JSONL file, fan-out routing, and the `Builder` |
-| [`tpt-log-ffi/`](tpt-log-ffi/) | C ABI boundary (`include/tpt_microlog.h`) for C/C++/Go consumers |
-| [`tpt-log-py/`](tpt-log-py/) | PyO3 wrapper shipped to PyPI as `tpt-microlog` (maturin, abi3 3.9+) |
-| [`tpt-log-wasm/`](tpt-log-wasm/) | Self-contained wasm-bindgen wrapper shipped to npm as `tpt-microlog` |
+| [`tpt-microlog-core/`](tpt-microlog-core/) | Pure Rust engine: lock-free queue, batching, zstd, WAL, retry, filtering/sampling/enrichment |
+| [`tpt-microlog-transport/`](tpt-microlog-transport/) | Datadog / Elasticsearch / CloudWatch / Loki / Splunk / Prometheus adapters, OTLP (gRPC + HTTP), generic HTTP, UDP, TCP, console, rotating JSONL file, fan-out routing, and the `Builder` |
+| [`tpt-microlog-ffi/`](tpt-microlog-ffi/) | C ABI boundary (`include/tpt_microlog.h`) for C/C++/Go consumers |
+| [`tpt-microlog-py/`](tpt-microlog-py/) | PyO3 wrapper shipped to PyPI as `tpt-microlog` (maturin, abi3 3.9+) |
+| [`tpt-microlog-wasm/`](tpt-microlog-wasm/) | Self-contained wasm-bindgen wrapper shipped to npm as `tpt-microlog` |
 | [`tpt-log-go/`](tpt-log-go/) | cgo wrapper module (`github.com/tpt-solutions/tpt-microlog/tpt-log-go`) with a `slog` handler |
-| [`tpt-log-cli/`](tpt-log-cli/) | The `tpt-microlog` command line: `init`, `doctor`, `wal`, `tail`, `send-test` |
-| [`tpt-log-agent/`](tpt-log-agent/) | `tpt-microlog-agent`: a sidecar that accepts logs over UDP/TCP/HTTP/Unix socket for languages without a binding |
+| [`tpt-microlog-cli/`](tpt-microlog-cli/) | The `tpt-microlog` command line: `init`, `doctor`, `wal`, `tail`, `send-test` |
+| [`tpt-microlog-agent/`](tpt-microlog-agent/) | `tpt-microlog-agent`: a sidecar that accepts logs over UDP/TCP/HTTP/Unix socket for languages without a binding |
 | [`examples/`](examples/) | Runnable examples, [recipes](examples/recipes/) and [observability stacks](examples/stacks/) |
 | [`docs/`](docs/) | [`tpt-log.toml` gallery](docs/toml-gallery.md) |
 | `.github/workflows/` | CI (OS matrix, MSRV, clippy, fmt, cargo-deny, Python/Go/WASM smoke tests, benchmark regression) and PyPI/npm publish pipelines |
@@ -233,19 +233,19 @@ Each package carries its own README and CHANGELOG:
 
 | Crate | Docs | Changelog |
 | --- | --- | --- |
-| `tpt-log-core` | [README](tpt-log-core/README.md) | [CHANGELOG](tpt-log-core/CHANGELOG.md) |
-| `tpt-log-transport` | [README](tpt-log-transport/README.md) | [CHANGELOG](tpt-log-transport/CHANGELOG.md) |
-| `tpt-log-ffi` | [README](tpt-log-ffi/README.md) | [CHANGELOG](tpt-log-ffi/CHANGELOG.md) |
-| `tpt-log-py` | [README](tpt-log-py/README.md) | [CHANGELOG](tpt-log-py/CHANGELOG.md) |
-| `tpt-log-wasm` | [README](tpt-log-wasm/README.md) | [CHANGELOG](tpt-log-wasm/CHANGELOG.md) |
+| `tpt-microlog-core` | [README](tpt-microlog-core/README.md) | [CHANGELOG](tpt-microlog-core/CHANGELOG.md) |
+| `tpt-microlog-transport` | [README](tpt-microlog-transport/README.md) | [CHANGELOG](tpt-microlog-transport/CHANGELOG.md) |
+| `tpt-microlog-ffi` | [README](tpt-microlog-ffi/README.md) | [CHANGELOG](tpt-microlog-ffi/CHANGELOG.md) |
+| `tpt-microlog-py` | [README](tpt-microlog-py/README.md) | [CHANGELOG](tpt-microlog-py/CHANGELOG.md) |
+| `tpt-microlog-wasm` | [README](tpt-microlog-wasm/README.md) | [CHANGELOG](tpt-microlog-wasm/CHANGELOG.md) |
 | `tpt-log-go` | [README](tpt-log-go/README.md) | [CHANGELOG](tpt-log-go/CHANGELOG.md) |
 
 Release notes that affect several crates are summarized in the section above;
 consult the individual changelogs for crate-specific detail.
 
-## Contributing and security
+## Contributing
 
-The project takes contributions **through issues only**; pull requests are not accepted. See [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md). Participation is governed by the [code of conduct](CODE_OF_CONDUCT.md). Release notes are in [CHANGELOG.md](CHANGELOG.md).
+The project takes contributions **through issues only**; pull requests are not accepted. See [CONTRIBUTING.md](CONTRIBUTING.md). Release notes are in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

@@ -5,9 +5,9 @@ benchmarks measure, how to reproduce them, and how to read them.
 
 ## What is measured
 
-Two programs in `tpt-log-core/examples/`:
+Two programs in `tpt-microlog-core/examples/`:
 
-* **`throughput`** (`cargo run --release -p tpt-log-core --example throughput -- [entries]`)
+* **`throughput`** (`cargo run --release -p tpt-microlog-core --example throughput -- [entries]`)
   logs `N` entries (default one million) of the form
   `benchmark message number {i} with some payload text` against the `none`
   backend, with the WAL off and a 200,000-entry queue. It reports two rates:
@@ -44,8 +44,8 @@ Two programs in `tpt-log-core/examples/`:
 ## Reproducing
 
 ```sh
-cargo run --release -p tpt-log-core --example throughput -- 1000000
-cargo run --release -p tpt-log-core --example ci_bench
+cargo run --release -p tpt-microlog-core --example throughput -- 1000000
+cargo run --release -p tpt-microlog-core --example ci_bench
 ```
 
 To measure your own scenario, build a `MicroLog` with the configuration you care

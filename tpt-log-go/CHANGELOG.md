@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this module adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Versions are shared across the whole tpt-microlog workspace; this module follows
-the versions published by `tpt-log-ffi`.
+the versions published by `tpt-microlog-ffi`.
 
 ## [Unreleased]
 

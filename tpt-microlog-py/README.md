@@ -1,14 +1,14 @@
-# tpt-log-py
+# tpt-microlog-py
 
 Python binding for [tpt-microlog](https://github.com/tpt-solutions/tpt-microlog) — the microscopic telemetry & log router.
 
 This crate is the [PyO3](https://pyo3.rs) extension module published to PyPI as
-`tpt-microlog`. It wraps the native [`tpt-log-core`](../tpt-log-core) engine and
-[`tpt-log-transport`](../tpt-log-transport) backends, exposing an idiomatic
+`tpt-microlog`. It wraps the native [`tpt-microlog-core`](../tpt-microlog-core) engine and
+[`tpt-microlog-transport`](../tpt-microlog-transport) backends, exposing an idiomatic
 Python API on top of them.
 
-- **API docs:** <https://docs.rs/tpt-log-py>
-- **Repository:** <https://github.com/tpt-solutions/tpt-microlog/tree/master/tpt-log-py>
+- **API docs:** <https://docs.rs/tpt-microlog-py>
+- **Repository:** <https://github.com/tpt-solutions/tpt-microlog/tree/master/tpt-microlog-py>
 - **Published package:** <https://pypi.org/project/tpt-microlog/>
 
 ## Install
@@ -109,9 +109,9 @@ Type stubs are shipped in `tpt_microlog/_native.pyi` and the package is marked
 
 ```sh
 # from the repository root
-cargo build --release -p tpt-log-py
+cargo build --release -p tpt-microlog-py
 pip install maturin
-maturin develop --manifest-path tpt-log-py/Cargo.toml
+maturin develop --manifest-path tpt-microlog-py/Cargo.toml
 ```
 
 The native module is registered as `tpt_microlog._native` and re-exported from
@@ -120,11 +120,18 @@ the pure-Python `tpt_microlog` package.
 Run the unit tests with:
 
 ```sh
-cargo test -p tpt-log-py
+cargo test -p tpt-microlog-py
 ```
 
 The `pyo3` feature is enabled by default and is required to build the extension
 module; it can be disabled to build the crate as a plain Rust library.
+
+## Changelog and compatibility
+
+Release notes for this crate are in [CHANGELOG.md](CHANGELOG.md); the
+workspace-wide summary is in the [root changelog](../CHANGELOG.md). Minimum
+supported Rust version: 1.89. Bugs and feature requests go to the issue tracker;
+see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## License
 

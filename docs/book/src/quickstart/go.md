@@ -15,7 +15,7 @@ go run github.com/tpt-solutions/tpt-microlog/tpt-log-go/cmd/fetchlib@latest -ver
 export CGO_LDFLAGS="-L$PWD/tpt-lib/linux_amd64"      # printed by the command
 ```
 
-or build it yourself (`cargo build --release -p tpt-log-ffi` and point
+or build it yourself (`cargo build --release -p tpt-microlog-ffi` and point
 `CGO_LDFLAGS` at `target/release`). Prebuilt libraries exist for Linux and
 macOS (amd64, arm64) and Windows (amd64, via MinGW). Releases are not published
 yet, so today you build it yourself.

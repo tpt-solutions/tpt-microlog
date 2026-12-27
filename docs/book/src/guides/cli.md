@@ -1,10 +1,10 @@
 # Command line
 
-`tpt-microlog` (the `tpt-log-cli` crate) is for operators: set up, diagnose and
+`tpt-microlog` (the `tpt-microlog-cli` crate) is for operators: set up, diagnose and
 rescue.
 
 ```sh
-cargo build --release -p tpt-log-cli      # target/release/tpt-microlog
+cargo build --release -p tpt-microlog-cli      # target/release/tpt-microlog
 ```
 
 It reads the same configuration as the library: `$TPT_LOG_CONFIG`, then

@@ -3,8 +3,8 @@
 The npm package is not published yet. Build it from a checkout:
 
 ```sh
-cargo build --release -p tpt-log-wasm --target wasm32-unknown-unknown
-wasm-bindgen --target web --out-dir tpt-log-wasm/dist \
+cargo build --release -p tpt-microlog-wasm --target wasm32-unknown-unknown
+wasm-bindgen --target web --out-dir tpt-microlog-wasm/dist \
   target/wasm32-unknown-unknown/release/tpt_log_wasm.wasm
 ```
 

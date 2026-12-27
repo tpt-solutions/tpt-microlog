@@ -8,7 +8,7 @@
 
 ## Phase 1 — Core Logging Engine (Pure Rust)
 
-- [x] Scaffold Cargo workspace with all member crates (`tpt-log-core`, `tpt-log-transport`, `tpt-log-ffi`, `tpt-log-py`, `tpt-log-wasm`)
+- [x] Scaffold Cargo workspace with all member crates (`tpt-microlog-core`, `tpt-microlog-transport`, `tpt-microlog-ffi`, `tpt-microlog-py`, `tpt-microlog-wasm`)
 - [x] Write `deny.toml` with approved/denied license lists (spec §3.2)
 - [x] Add `LICENSE-MIT` and `LICENSE-APACHE` files (copyright TPT Solutions)
 - [x] Set up `.github/workflows/ci.yml`: `cargo deny check`, `cargo test`, `cargo clippy --all-targets`
@@ -55,7 +55,7 @@
 
 ## Phase 5 — Python Wrapper (PyO3)
 
-- [x] Create `tpt-log-py/` crate with `pyo3` dependency
+- [x] Create `tpt-microlog-py/` crate with `pyo3` dependency
 - [x] Expose `MicroLog` class: `__init__`, `info()`, `warn()`, `error()`, `debug()`, `trace()`, `fatal()`, `metric()`, `shutdown()`
 - [x] Support keyword arguments for structured metadata: `log.info("msg", user_id=123, ip="1.2.3.4")`
 - [x] Set up `maturin` for building Python wheels
@@ -66,7 +66,7 @@
 
 ## Phase 6 — WASM Wrapper (wasm-bindgen)
 
-- [x] Create `tpt-log-wasm/` crate with `wasm-bindgen` dependency
+- [x] Create `tpt-microlog-wasm/` crate with `wasm-bindgen` dependency
 - [x] Implement browser-compatible HTTP transport (uses browser `fetch` API, not reqwest)
 - [x] Implement `navigator.sendBeacon()` fallback for guaranteed delivery on page unload
 - [x] Document WASM limitations: no WAL (no disk access), degraded retry (in-memory only)
@@ -79,8 +79,8 @@
 
 ## Phase 7 — Go Wrapper (cgo)
 
-- [x] Implement C ABI in `tpt-log-ffi/`: `tpt_log_create()`, `tpt_log_info()`, `tpt_log_metric()`, `tpt_log_shutdown()`, `tpt_log_destroy()`
-- [x] Write `tpt_microlog.h` C header file (`tpt-log-ffi/include/`)
+- [x] Implement C ABI in `tpt-microlog-ffi/`: `tpt_log_create()`, `tpt_log_info()`, `tpt_log_metric()`, `tpt_log_shutdown()`, `tpt_log_destroy()`
+- [x] Write `tpt_microlog.h` C header file (`tpt-microlog-ffi/include/`)
 - [x] Create `tpt-log-go/` Go module: `module github.com/tpt-solutions/tpt-microlog-go`
 - [x] Implement Go `MicroLog` struct wrapping cgo FFI calls
 - [x] Write Go usage examples (`examples/go/`)
@@ -197,12 +197,12 @@
 
 ### Distribution & docs
 - [x] Go: prebuilt static libs as release assets + fetcher; module path now matches its subdirectory (`.../tpt-microlog/tpt-log-go`, tag `tpt-log-go/vX.Y.Z`). Fetcher verified end to end against a local server; the build matrix in `release.yml` is not run yet; Windows is amd64 only (no cgo toolchain for arm64)
-- [ ] Publish `tpt-log-core` / `tpt-log-transport` to crates.io
+- [ ] Publish `tpt-microlog-core` / `tpt-microlog-transport` to crates.io
 - [x] Release automation: `scripts/release.py` (bump + changelog roll, tested) and `release.yml` (binaries, SBOM, Sigstore signing, draft release). Workflow not run on GitHub yet
 - [x] Docs site (mdBook, `docs/book`): quickstarts, backend cookbook, "delivery guarantees explained", troubleshooting, benchmark methodology. Builds with no broken links; hosting/deployment not set up
 - [x] README: badges, corrected delivery-guarantee wording
 - [ ] README: 30-second demo GIF; registry badges once the packages are published
-- [x] `CONTRIBUTING.md` (issues only), `SECURITY.md`, `CODE_OF_CONDUCT.md`, issue forms (no PR template: PRs are not accepted), `CHANGELOG.md`
+- [x] `CONTRIBUTING.md` (issues only), issue forms (no PR template: PRs are not accepted), `CHANGELOG.md`
 
 ## Phase 12 — Differentiators (pick 2-3)
 

@@ -1,19 +1,19 @@
-# tpt-log-ffi
+# tpt-microlog-ffi
 
 C ABI boundary for [tpt-microlog](https://github.com/tpt-solutions/tpt-microlog) — the microscopic telemetry & log router.
 
-`tpt-log-ffi` exposes the Rust engine through a stable, dependency-free C ABI so
+`tpt-microlog-ffi` exposes the Rust engine through a stable, dependency-free C ABI so
 that C, C++, and language bindings such as Go can embed the logger without
 knowing anything about Rust. The entire surface is declared in a single header,
 [`include/tpt_microlog.h`](include/tpt_microlog.h).
 
-- **API docs:** <https://docs.rs/tpt-log-ffi>
-- **Repository:** <https://github.com/tpt-solutions/tpt-microlog/tree/master/tpt-log-ffi>
+- **API docs:** <https://docs.rs/tpt-microlog-ffi>
+- **Repository:** <https://github.com/tpt-solutions/tpt-microlog/tree/master/tpt-microlog-ffi>
 
 ## Build
 
 ```sh
-cargo build --release -p tpt-log-ffi
+cargo build --release -p tpt-microlog-ffi
 ```
 
 The crate is built as `staticlib`, `cdylib`, and `rlib`, producing:
@@ -27,7 +27,7 @@ The crate is built as `staticlib`, `cdylib`, and `rlib`, producing:
 Link it and include the header:
 
 ```sh
-cc app.c -I tpt-log-ffi/include -L target/release -ltpt_log_ffi -lpthread -ldl -lm
+cc app.c -I tpt-microlog-ffi/include -L target/release -ltpt_log_ffi -lpthread -ldl -lm
 ```
 
 ## Usage (C)
@@ -144,6 +144,13 @@ passed in `tpt_log_config` are borrowed for the duration of the
 
 - [`tpt-log-go`](../tpt-log-go) — cgo wrapper on top of this header.
 - [`examples/c/basic.c`](../examples/c/basic.c) — a complete buildable example.
+
+## Changelog and compatibility
+
+Release notes for this crate are in [CHANGELOG.md](CHANGELOG.md); the
+workspace-wide summary is in the [root changelog](../CHANGELOG.md). Minimum
+supported Rust version: 1.89. Bugs and feature requests go to the issue tracker;
+see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## License
 

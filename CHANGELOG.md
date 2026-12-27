@@ -7,6 +7,22 @@ across the workspace and the project is pre-1.0.
 
 ## [Unreleased]
 
+### Changed
+
+- **Crate names**: every Rust crate now carries the `tpt-microlog-` prefix:
+  `tpt-microlog-core`, `tpt-microlog-transport`, `tpt-microlog-ffi`, `tpt-microlog-cli`,
+  `tpt-microlog-agent`, `tpt-microlog-py` and `tpt-microlog-wasm` (Rust import paths
+  are `tpt_microlog_*`). Directories moved to match. The C ABI (`tpt_log_*` symbols),
+  the `libtpt_log_ffi` artifact, the `tpt_log_wasm` npm files and the Go module
+  (`tpt-log-go`) are unchanged.
+- Every crate has its own README, CHANGELOG, categories and keywords; `cli` and
+  `agent` gained the metadata they were missing.
+
+### Fixed
+
+- `tpt-microlog-transport` builds again: `tonic-build` is pinned to 0.12 (matching
+  `tonic` 0.12) and `sha2` to 0.10 (matching `hmac` 0.12).
+
 ### Added
 
 - **Diagnostics channel**: `set_on_error` (Rust, C, Python, Go, and an `onError`
@@ -29,7 +45,7 @@ across the workspace and the project is pre-1.0.
   `log.event`, TypeScript `EventMap`).
 - **CLI**: `wal query` (decode/search undelivered entries) and
   `support-bundle` (masked diagnostics to attach to an issue).
-- **`tpt-microlog-agent`** sidecar (`tpt-log-agent`): UDP, TCP, HTTP and Unix-socket
+- **`tpt-microlog-agent`** sidecar (`tpt-microlog-agent`): UDP, TCP, HTTP and Unix-socket
   ingestion of JSON/text logs and metrics for languages without a binding.
 - **Edge/WASM extras**: browser error auto-capture, an offline queue with
   IndexedDB persistence, and a Cloudflare Worker example.
@@ -54,8 +70,7 @@ across the workspace and the project is pre-1.0.
 - `Config`/FFI: `tpt_log_create_from_toml`; Python options for sampling by
   level, durability, queue policy, presets and more.
 - CI: OS matrix, MSRV (1.89), Python/Go/WASM smoke tests, benchmark regression
-  gate, Dependabot. `CONTRIBUTING.md` (issues only), `SECURITY.md`,
-  `CODE_OF_CONDUCT.md`, issue forms.
+  gate, Dependabot. `CONTRIBUTING.md` (issues only), issue forms.
 
 ### Fixed
 

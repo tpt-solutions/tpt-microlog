@@ -4,18 +4,18 @@ The crates are not on crates.io yet; depend on the repository:
 
 ```toml
 [dependencies]
-tpt-log-core = { git = "https://github.com/tpt-solutions/tpt-microlog", features = ["tracing", "log"] }
-tpt-log-transport = { git = "https://github.com/tpt-solutions/tpt-microlog" }
+tpt-microlog-core = { git = "https://github.com/tpt-solutions/tpt-microlog", features = ["tracing", "log"] }
+tpt-microlog-transport = { git = "https://github.com/tpt-solutions/tpt-microlog" }
 ```
 
-`tpt-log-core` is the engine; `tpt-log-transport` adds the backends and the
+`tpt-microlog-core` is the engine; `tpt-microlog-transport` adds the backends and the
 `Builder`. Rust 1.89 or newer is required.
 
 ## A first logger
 
 ```rust
-use tpt_log_core::mlog;
-use tpt_log_transport::Builder;
+use tpt_microlog_core::mlog;
+use tpt_microlog_transport::Builder;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Starts from tpt-log.toml and TPT_LOG_* variables; setters override them.
@@ -41,8 +41,8 @@ before the process exits; that is what gives the delivery guarantee.
 ## Integrations
 
 ```rust
-use tpt_log_core::install_panic_hook;
-use tpt_log_core::integrations::{log_facade, tracing_layer::MicroLogLayer};
+use tpt_microlog_core::install_panic_hook;
+use tpt_microlog_core::integrations::{log_facade, tracing_layer::MicroLogLayer};
 use tracing_subscriber::prelude::*;
 
 install_panic_hook(log.clone());                       // panics become FATAL entries
@@ -61,7 +61,7 @@ own network chatter.
 
 ```rust
 use serde::Serialize;
-use tpt_log_core::events::Event;
+use tpt_microlog_core::events::Event;
 
 #[derive(Serialize)]
 struct OrderPlaced { order_id: u64, total_cents: u64 }

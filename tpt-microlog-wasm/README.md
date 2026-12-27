@@ -1,17 +1,17 @@
-# tpt-log-wasm
+# tpt-microlog-wasm
 
 WebAssembly binding for [tpt-microlog](https://github.com/tpt-solutions/tpt-microlog) — the microscopic telemetry & log router.
 
 This crate is the [`wasm-bindgen`](https://rustwasm.github.io/wasm-bindgen/)
 wrapper published to npm as `tpt-microlog`. It targets **browsers and Node.js**
 via WebAssembly, and is deliberately **self-contained**: it does not depend on
-`tpt-log-core`, because the native engine relies on threads, a disk-backed write
+`tpt-microlog-core`, because the native engine relies on threads, a disk-backed write
 -ahead log, and a blocking HTTP stack that do not exist in a browser. The
 in-browser pipeline — batching, level filtering, sampling, enrichment, retries —
 is reimplemented in Rust with the same semantics.
 
-- **API docs:** <https://docs.rs/tpt-log-wasm>
-- **Repository:** <https://github.com/tpt-solutions/tpt-microlog/tree/master/tpt-log-wasm>
+- **API docs:** <https://docs.rs/tpt-microlog-wasm>
+- **Repository:** <https://github.com/tpt-solutions/tpt-microlog/tree/master/tpt-microlog-wasm>
 - **Published package:** <https://www.npmjs.com/package/tpt-microlog>
 
 ## Install
@@ -238,7 +238,7 @@ scoped ingest tokens.
 
 ```sh
 # from the repository root
-wasm-pack build tpt-log-wasm --target web --out-dir dist --release
+wasm-pack build tpt-microlog-wasm --target web --out-dir dist --release
 ```
 
 The generated `dist/` glue, `.d.ts` files, and `.wasm` binary are committed for
@@ -248,8 +248,15 @@ module is roughly 0.8 MB before `wasm-opt`, against a < 3 MB target.
 Run the Rust unit tests with:
 
 ```sh
-cargo test -p tpt-log-wasm
+cargo test -p tpt-microlog-wasm
 ```
+
+## Changelog and compatibility
+
+Release notes for this crate are in [CHANGELOG.md](CHANGELOG.md); the
+workspace-wide summary is in the [root changelog](../CHANGELOG.md). Minimum
+supported Rust version: 1.89. Bugs and feature requests go to the issue tracker;
+see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## License
 
