@@ -1,6 +1,7 @@
 #:schema https://raw.githubusercontent.com/tpt-solutions/tpt-microlog/master/tpt-microlog-core/tpt-log.schema.json
 preset = "grafana-loki"        # backend = "loki", endpoint = http://localhost:3100
 service = "demo-app"
+enrichment = true              # attaches `service` to every entry, which becomes the Loki stream label
 batch_size = 20
 flush_interval_ms = 1000
 
