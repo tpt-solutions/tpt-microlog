@@ -1,0 +1,6 @@
+# Local copy of tpt-log-go for dev.mod builds. Do not commit it; it is a
+# separate module that is published on its own.
+/tpt-log-go/
+my-worker
+*.exe
+.env

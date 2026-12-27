@@ -1,0 +1,4 @@
+# Keep the build context small: only the module, sources and the local engine copy.
+my-worker
+*.exe
+*.test
