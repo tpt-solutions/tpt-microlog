@@ -21,15 +21,16 @@ pub fn hostname() -> Option<String> {
     buf[buf.len() - 1] = 0;
     // SAFETY: the last byte was just set to NUL, so the string is terminated.
     let name = unsafe { CStr::from_ptr(buf.as_ptr()) };
-    name.to_str().ok().filter(|s| !s.is_empty()).map(str::to_owned)
+    name.to_str()
+        .ok()
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned)
 }
 
 /// The machine's hostname, or `None` if it cannot be determined.
 #[cfg(windows)]
 pub fn hostname() -> Option<String> {
-    std::env::var("COMPUTERNAME")
-        .ok()
-        .filter(|s| !s.is_empty())
+    std::env::var("COMPUTERNAME").ok().filter(|s| !s.is_empty())
 }
 
 /// The machine's hostname, or `None` if it cannot be determined.
