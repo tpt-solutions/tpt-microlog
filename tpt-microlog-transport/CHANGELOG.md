@@ -7,6 +7,13 @@ and this crate adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 
 ## [Unreleased]
 
+### Changed — dependencies
+
+- Dropped `thiserror` (the error type's `Display`/`Error` impls now live in
+  `tpt-microlog-core`, with the same messages), `crossbeam-channel` (this crate never used
+  it) and `base64`. The Elasticsearch adapter's Basic auth header is encoded with
+  `tpt_microlog_core::b64`.
+
 ### Changed — crate rename
 
 - Renamed the package `tpt-log-transport` to `tpt-microlog-transport`; the Rust import

@@ -9,7 +9,9 @@ that picks the right implementation from a [`tpt_microlog_core::Config`].
 The `Transport` contract is deliberately **blocking and runtime-free**: delivery
 runs on the core's background worker thread, and retries, WAL persistence, and
 graceful shutdown stay in [`tpt-microlog-core`](../tpt-microlog-core). This crate only
-formats the wire protocol and performs I/O.
+formats the wire protocol and performs I/O. The one exception is `grpc`: `GrpcTransport`
+owns a small private tokio runtime for tonic's channel, and connects lazily, so a logger
+can start while the collector is down.
 
 - **API docs:** <https://docs.rs/tpt-microlog-transport>
 - **Repository:** <https://github.com/tpt-solutions/tpt-microlog/tree/master/tpt-microlog-transport>
@@ -89,10 +91,11 @@ impl Transport for MyTransport {
 }
 ```
 
-Return `TransportError::Transient` for retryable failures (timeouts, 5xx, 429)
-and `TransportError::Permanent` for failures that will never succeed (4xx other
-than 429) — the core decides whether to retry and whether to fall back to the
-WAL.
+Return `TransportError::Transient` for retryable failures (timeouts, network errors, 5xx),
+`TransportError::RateLimited { message, retry_after_ms }` for 408, 425 and 429 (with
+`retry_after_ms` taken from `Retry-After` when the server sends it), and
+`TransportError::Permanent` for failures that will never succeed (other 4xx). The core
+decides whether to retry and whether to fall back to the WAL.
 
 ## HTTP behaviour
 
