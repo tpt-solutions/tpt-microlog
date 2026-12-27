@@ -15,6 +15,11 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `tpt_log_wasm` (pinned with `[lib] name`), so the npm `dist/tpt_log_wasm*` files and
   their import paths are unchanged.
 
+### Fixed (docs and typings)
+
+- `index.d.ts` declares `stats()`, with the snake_case keys the binding returns. The Rust
+  doc comment and README described camelCase keys.
+
 ### Added
 
 - `tpt-microlog/pino`: a pino destination / worker transport
