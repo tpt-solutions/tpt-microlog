@@ -26,11 +26,16 @@ Status section in each template for how to point it at a local build.
 ## Status
 
 - Python and Node worker templates: unit tests pass against the local packages.
-- Docker images: the Dockerfiles build as written only after `tpt-microlog` is on
-  PyPI and npm; until then `docker build` fails at the install step. With the local
-  packages substituted into the build (a Linux wheel for Python, a packed tarball for
-  Node), both images build and run: a clean batch exits 0, a batch with a failed job
-  exits 1, and the process runs as a non-root user.
+- Docker images: built and run with Docker Desktop (Linux containers). Until
+  `tpt-microlog` is on PyPI and npm, the default `docker build` fails at the install
+  step (`No matching distribution` and npm `E404`). Pass the local package instead:
+  - Python: `--build-arg TPT_MICROLOG=./tpt_microlog-<version>-<platform>.whl` with the
+    wheel in the build context (built for Linux, for example in a `rust` container).
+  - Node: `--build-arg TPT_MICROLOG_TGZ=tpt-microlog-<version>.tgz` with the tarball from
+    `npm pack` in `tpt-microlog-wasm` in the build context.
+
+  With those, both images build and run: a clean batch exits 0, a batch with a failed
+  job exits 1, and the process runs as a non-root user (65534 for Python, 1000 for Node).
 - Kubernetes manifest: parsed and its references checked. No cluster was available,
   so it was not applied.
 - Not yet written: a Helm chart, a Go template, and a GitHub template repository.

@@ -41,7 +41,9 @@ backend cannot hang the exit.
 
 Tests run locally against the WASM package built from this repo. The Dockerfile
 and `package.json` depend on `tpt-microlog` from npm, which is not yet published, so
-`docker build` fails at the install step until it is. With a packed local tarball
-substituted into the build, the image builds and runs: a clean batch exits 0, a batch
-with a failed job exits 1, and the process runs as a non-root user. Locally, install the
-package with `npm install ../../tpt-microlog-wasm --no-save`.
+`docker build` fails at the install step (npm `E404`) until it is. Build with a packed
+local tarball instead: run `npm pack` in `tpt-microlog-wasm`, copy the `.tgz` next to the
+Dockerfile, and pass `--build-arg TPT_MICROLOG_TGZ=<file>.tgz`. With that, the image
+builds and runs: a clean batch exits 0, a batch with a failed job exits 1, and the process
+runs as uid 1000. Locally, install the package with
+`npm install ../../tpt-microlog-wasm --no-save`.

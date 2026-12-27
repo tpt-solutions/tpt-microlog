@@ -6,8 +6,13 @@ ENV PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1
 
 WORKDIR /app
-COPY requirements.txt .
-RUN pip install -r requirements.txt
+COPY requirements.txt *.whl ./
+
+# tpt-microlog is installed from PyPI by default. Before it is published, copy a
+# Linux wheel next to this Dockerfile and build with
+#   --build-arg TPT_MICROLOG=./tpt_microlog-<version>-<platform>.whl
+ARG TPT_MICROLOG=tpt-microlog==0.1.0
+RUN pip install -r requirements.txt "$TPT_MICROLOG"
 
 COPY app ./app
 
