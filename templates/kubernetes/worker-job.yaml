@@ -8,8 +8,9 @@
 #      kubectl apply -f worker-job.yaml
 #
 # The job list is mounted from the jobs.txt key: the worker reads it from stdin.
-# Exit codes: 0 = all jobs succeeded, 1 = some failed, 2 = crashed. backoffLimit
-# retries only crashes; a failed job is already logged and is not retried.
+# Exit codes: 0 = all jobs succeeded, 1 = some failed, 2 = crashed. Exit 1 fails the
+# Job at once (podFailurePolicy below), so successful jobs are not re-run; exit 2
+# is retried up to backoffLimit.
 
 apiVersion: v1
 kind: ConfigMap
@@ -37,6 +38,12 @@ kind: Job
 metadata:
   name: my-worker
 spec:
+  podFailurePolicy:          # needs Kubernetes 1.26+
+    rules:
+      - action: FailJob
+        onExitCodes:
+          operator: In
+          values: [1]
   backoffLimit: 2
   ttlSecondsAfterFinished: 3600
   template:
