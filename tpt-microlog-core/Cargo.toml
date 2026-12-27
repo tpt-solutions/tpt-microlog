@@ -18,7 +18,6 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 zstd = { workspace = true }
 crossbeam-channel = { workspace = true }
-thiserror = { workspace = true }
 toml = { workspace = true }
 regex = { workspace = true }
 tracing = { version = "0.1", optional = true }

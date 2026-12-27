@@ -1,33 +1,42 @@
 use crate::CompressedBatch;
 
 /// Errors that can arise while delivering a compressed batch to a backend.
-#[derive(Debug, thiserror::Error)]
+#[derive(Debug)]
 pub enum TransportError {
     /// Transport failed but may succeed on retry (network down, 5xx, timeout).
-    #[error("transient transport failure: {0}")]
     Transient(String),
     /// Backend asked us to slow down (HTTP 408/425/429). Retried like a
     /// transient failure, but honors the server's `Retry-After` hint when
     /// present.
-    #[error("rate limited: {message}")]
     RateLimited {
         message: String,
         /// Server-requested delay in milliseconds (`Retry-After`).
         retry_after_ms: Option<u64>,
     },
     /// Transport failed permanently (4xx auth, bad payload). Do not retry.
-    #[error("permanent transport failure: {0}")]
     Permanent(String),
     /// Configuration error (invalid URL, missing credentials).
-    #[error("configuration error: {0}")]
     Config(String),
     /// Local I/O error (WAL write, file transport).
-    #[error("io error: {0}")]
     Io(std::io::Error),
     /// Backend rejected the payload with an unexpected status.
-    #[error("backend rejected payload: {0}")]
     Rejected(String),
 }
+
+impl std::fmt::Display for TransportError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            TransportError::Transient(m) => write!(f, "transient transport failure: {m}"),
+            TransportError::RateLimited { message, .. } => write!(f, "rate limited: {message}"),
+            TransportError::Permanent(m) => write!(f, "permanent transport failure: {m}"),
+            TransportError::Config(m) => write!(f, "configuration error: {m}"),
+            TransportError::Io(e) => write!(f, "io error: {e}"),
+            TransportError::Rejected(m) => write!(f, "backend rejected payload: {m}"),
+        }
+    }
+}
+
+impl std::error::Error for TransportError {}
 
 impl From<std::io::Error> for TransportError {
     fn from(e: std::io::Error) -> Self {
