@@ -191,8 +191,8 @@
 - [x] `examples/stacks/`: ELK, Loki+Grafana, OTel Collector, Prometheus+Grafana (docker-compose + dashboards) — configs written; only the Prometheus app side verified, containers not started
 - [x] `examples/frameworks/`: FastAPI, Flask, Django, Express, Next.js, Gin, net/http, Axum, AWS Lambda, Cloudflare Worker, CLI tool (all tested locally; Cloudflare Worker also run under `wrangler dev`, Next.js also run under `next start`)
 - [x] `examples/recipes/`: request-id correlation, PII redaction, sampling noisy DEBUG, offline-first WAL demo, migration from `logging`
-- [ ] Recipes: migration from winston and zap
-- [ ] Starter templates per language (cookiecutter/degit), GitHub template repo, `.env.example`, Dockerfile + K8s ConfigMap/Helm snippets
+- [x] Recipes: migration from winston and zap (winston 1/1 and zap 2/2 tests pass; listed in `examples/recipes/README.md`)
+- [ ] Starter templates per language (cookiecutter/degit), GitHub template repo, `.env.example`, Dockerfile + K8s ConfigMap/Helm snippets (Python and Node worker templates, `.env.example`, Dockerfiles and a K8s Job are in `templates/`; tests pass but images are not built and no Helm chart, Go template or GitHub template repo exists yet)
 - [x] `tpt-log.toml` gallery in `docs/` (parsed and validated by a test)
 
 ### Distribution & docs

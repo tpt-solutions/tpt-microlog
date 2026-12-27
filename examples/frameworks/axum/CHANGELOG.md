@@ -16,3 +16,8 @@ crate, so it is versioned independently of the workspace.
 ### Changed
 
 - Renamed the path dependencies to `tpt-microlog-core` and `tpt-microlog-transport`.
+
+### Fixed
+
+- The access-log middleware compiles again (the `from_fn_with_state` layer had an
+  unsatisfied `Service` bound with axum 0.8.9).

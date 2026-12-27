@@ -26,8 +26,11 @@ Status section in each template for how to point it at a local build.
 ## Status
 
 - Python and Node worker templates: unit tests pass against the local packages.
-- Docker images: not built. The daemon was not running when the templates were
-  written, and both images install packages that are not yet on PyPI or npm.
+- Docker images: the Dockerfiles build as written only after `tpt-microlog` is on
+  PyPI and npm; until then `docker build` fails at the install step. With the local
+  packages substituted into the build (a Linux wheel for Python, a packed tarball for
+  Node), both images build and run: a clean batch exits 0, a batch with a failed job
+  exits 1, and the process runs as a non-root user.
 - Kubernetes manifest: parsed and its references checked. No cluster was available,
   so it was not applied.
 - Not yet written: a Helm chart, a Go template, and a GitHub template repository.

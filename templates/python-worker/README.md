@@ -41,5 +41,8 @@ running afterwards.
 ## Status
 
 Tests run locally against the Python wrapper built from this repo. The Dockerfile
-installs `tpt-microlog` from PyPI, which is not yet published, so the image build
-needs that package on PyPI (or a local wheel copied into the build) first.
+installs `tpt-microlog` from PyPI, which is not yet published, so `docker build` fails
+at the install step until that package is on PyPI. With a local Linux wheel substituted
+into the build, the image builds and runs: a clean batch exits 0, a batch with a failed
+job exits 1, and the process runs as a non-root user. The image sets `TPT_LOG_WAL_DIR`
+to a writable path under `/tmp`, because the non-root user has no home directory.

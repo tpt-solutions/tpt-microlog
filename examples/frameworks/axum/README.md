@@ -23,10 +23,10 @@ Axum handlers are async tasks, and tokio can move a task between worker threads 
 
 ## Status
 
-> **Not currently building.** `cargo build` fails on `src/lib.rs` with an unsatisfied
-> `Service` bound on the `from_fn_with_state(access_log)` layer (axum 0.8.9). This predates
-> the crate rename and has not been diagnosed further. Until it is fixed, treat the code
-> as a reference for the pattern rather than a runnable example.
+> **Builds and tests pass** on axum 0.8.9 (`cargo check --all-targets` and `cargo test`,
+> 2 in-process tests). The access-log middleware compiles against the `from_fn_with_state`
+> layer. Run-time behaviour has been exercised only through the in-process tests, not by
+> starting the server against a real backend.
 
 ## Run it
 

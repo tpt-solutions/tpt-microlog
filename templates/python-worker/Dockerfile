@@ -12,6 +12,8 @@ RUN pip install -r requirements.txt
 COPY app ./app
 
 # Console output by default; set TPT_LOG_BACKEND and friends at run time.
-ENV TPT_LOG_BACKEND=console
+# The non-root user has no writable home directory, so the WAL goes under /tmp.
+ENV TPT_LOG_BACKEND=console \
+    TPT_LOG_WAL_DIR=/tmp/tpt-microlog-wal
 USER 65534:65534
 ENTRYPOINT ["python", "-m", "app"]
