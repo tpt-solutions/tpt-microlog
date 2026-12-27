@@ -1,0 +1,9 @@
+Batch job {{ include "tpt-worker.fullname" . }} created.
+
+Follow the run:
+  kubectl logs job/{{ include "tpt-worker.fullname" . }} -f
+  kubectl get job {{ include "tpt-worker.fullname" . }} -w
+
+Exit status: the Job succeeds when the worker exits 0 (all jobs succeeded).
+A worker exit of 1 means some jobs failed; 2 means it crashed (retried up to
+backoffLimit).

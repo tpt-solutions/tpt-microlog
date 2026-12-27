@@ -1,0 +1,61 @@
+# Batch worker Job for a tpt-microlog starter template. Override with -f or --set.
+# Exit codes from the worker: 0 = all jobs succeeded, 1 = some failed, 2 = crashed.
+
+image:
+  # Build the image from a template first (see the template's README), then push it.
+  repository: registry.example.com/my-worker
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+# Command that reads jobs from stdin, one per line. It runs as `sh -c` with
+# `< /jobs/jobs.txt` appended, so it must be a single command line:
+#   Python template:  python -m app
+#   Node template:    node src/index.mjs
+#   Go template:      /app/my-worker
+workerCommand: "python -m app"
+
+# Job ids, one per line. Stored in a ConfigMap and piped to the worker's stdin.
+jobs:
+  - invoice-1
+  - invoice-2
+
+# Non-secret TPT_LOG_* settings, passed as environment variables (see .env.example).
+config:
+  TPT_LOG_SERVICE: my-worker
+  TPT_LOG_BACKEND: console           # or datadog, custom, elasticsearch, cloudwatch, ...
+  TPT_LOG_MIN_LEVEL: INFO
+  TPT_LOG_WAL_ENABLED: "false"       # the pod is short-lived: nothing survives a restart
+  TPT_LOG_SHUTDOWN_TIMEOUT_MS: "5000"
+
+# Secret with credentials such as TPT_LOG_API_KEY. Create it outside the chart so
+# the value never lands in values.yaml or in Helm's release history:
+#   kubectl create secret generic my-worker-secrets --from-literal=TPT_LOG_API_KEY='...'
+existingSecret: ""
+
+job:
+  backoffLimit: 2                    # retries crashes only; failed jobs are logged, not retried
+  ttlSecondsAfterFinished: 3600
+  activeDeadlineSeconds: 1800
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 256Mi
+
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]
+  # tpt-microlog may write its WAL under /tmp, so the root filesystem stays writable.
+  readOnlyRootFilesystem: false
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

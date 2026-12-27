@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "tpt-worker.fullname" . }}-config
+  labels:
+    {{- include "tpt-worker.labels" . | nindent 4 }}
+data:
+  {{- range $key, $value := .Values.config }}
+  {{ $key }}: {{ $value | quote }}
+  {{- end }}
+---
+{{- if not .Values.jobs }}
+{{- fail "values: jobs must list at least one job id" }}
+{{- end }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "tpt-worker.fullname" . }}-jobs
+  labels:
+    {{- include "tpt-worker.labels" . | nindent 4 }}
+data:
+  jobs.txt: |
+    {{- range .Values.jobs }}
+    {{ . }}
+    {{- end }}

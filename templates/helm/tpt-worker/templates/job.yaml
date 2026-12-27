@@ -1,0 +1,74 @@
+# Job names are immutable: a second run needs a new release name (or a
+# fullnameOverride), or an uninstall first. See README.md.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "tpt-worker.fullname" . }}
+  labels:
+    {{- include "tpt-worker.labels" . | nindent 4 }}
+spec:
+  # Exit 1 = some jobs failed: fail the Job at once, so the batch is not re-run and
+  # successful jobs are not repeated. Exit 2 (crash) and other codes use backoffLimit.
+  podFailurePolicy:
+    rules:
+      - action: FailJob
+        onExitCodes:
+          operator: In
+          values: [1]
+  backoffLimit: {{ .Values.job.backoffLimit }}
+  ttlSecondsAfterFinished: {{ .Values.job.ttlSecondsAfterFinished }}
+  {{- with .Values.job.activeDeadlineSeconds }}
+  activeDeadlineSeconds: {{ . }}
+  {{- end }}
+  template:
+    metadata:
+      labels:
+        {{- include "tpt-worker.labels" . | nindent 8 }}
+    spec:
+      restartPolicy: Never
+      {{- with .Values.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: worker
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          # exec so that signals reach the worker directly.
+          command: ["sh", "-c"]
+          args:
+            - exec {{ .Values.workerCommand }} < /jobs/jobs.txt
+          envFrom:
+            - configMapRef:
+                name: {{ include "tpt-worker.fullname" . }}-config
+            {{- if .Values.existingSecret }}
+            - secretRef:
+                name: {{ .Values.existingSecret }}
+                optional: true
+            {{- end }}
+          volumeMounts:
+            - name: jobs
+              mountPath: /jobs
+              readOnly: true
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          {{- with .Values.containerSecurityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      volumes:
+        - name: jobs
+          configMap:
+            name: {{ include "tpt-worker.fullname" . }}-jobs
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

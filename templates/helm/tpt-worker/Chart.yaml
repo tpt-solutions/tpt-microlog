@@ -1,0 +1,6 @@
+apiVersion: v2
+name: tpt-worker
+description: Batch Job for a tpt-microlog worker (Python, Node or Go template)
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
