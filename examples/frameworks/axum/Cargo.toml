@@ -1,0 +1,20 @@
+[package]
+name = "tpt-microlog-axum-example"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# A standalone crate: not a member of the tpt-microlog workspace, so building
+# the workspace does not download axum.
+[workspace]
+
+[dependencies]
+axum = "0.8"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "net"] }
+tpt-log-core = { path = "../../../tpt-log-core" }
+tpt-log-transport = { path = "../../../tpt-log-transport" }
+serde_json = "1"
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+tempfile = "3"

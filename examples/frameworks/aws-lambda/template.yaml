@@ -1,0 +1,18 @@
+# AWS SAM template for the handler (NOT deployed or validated with `sam validate`).
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+
+Resources:
+  DemoFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handler.handler
+      Runtime: python3.12
+      CodeUri: .            # bundle tpt-microlog into the package (pip install -t . tpt-microlog)
+      Timeout: 10
+      Environment:
+        Variables:
+          TPT_LOG_BACKEND: datadog
+          TPT_LOG_API_KEY: "{{resolve:secretsmanager:datadog-api-key:SecretString}}"
+          TPT_LOG_WAL_DIR: /tmp/tpt-microlog
+          TPT_LOG_SHUTDOWN_TIMEOUT_MS: "2000"
