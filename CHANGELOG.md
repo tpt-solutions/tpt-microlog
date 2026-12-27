@@ -63,6 +63,11 @@ across the workspace and the project is pre-1.0.
   the delivery worker taking a batch and counting it as in flight).
 - A WAL batch could be dead-lettered on its first failure when its random file
   suffix looked like an attempt counter (e.g. `a8125429`).
+- **Data loss on a short shutdown budget**: if `shutdown_timeout_ms` expired
+  while the delivery worker was blocked in a send (an unreachable backend), the
+  batch being sent was in neither the queue nor the WAL and vanished when the
+  process exited, silently. It is now persisted to the WAL (once) and the spill
+  is reported through `on_error`.
 - `shutdown()` kept the WAL directory locked until the object was garbage
   collected, so a recreated logger silently ran without a WAL.
 - The gRPC backend never delivered through `MicroLog` (its channel was bound to

@@ -62,8 +62,11 @@ discarded (and reported). Size it for the outage you want to survive.
 in Python) stops the batcher, flushes the last batch, drains the delivery
 queue and makes one more replay attempt. It is bounded by
 `shutdown_timeout_ms`: if the backend is slow, what is left is **spilled to the
-WAL** and the call returns, so the host program is never held hostage by its
-logger. `flush()` waits (with the same bound) until everything is delivered or
+WAL** (the queued batches *and* the one a blocked send is holding) and the call
+returns, so the host program is never held hostage by its logger. The spill is
+announced through `on_error`. If that blocked send later completes after all,
+the spilled copy is replayed on the next start, which is one of the ways a
+duplicate can occur. `flush()` waits (with the same bound) until everything is delivered or
 persisted, without stopping the logger.
 
 After `shutdown()` the WAL directory is released, so a logger created
