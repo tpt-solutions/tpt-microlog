@@ -1,0 +1,10 @@
+name = "tpt-microlog-worker-example"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+
+[vars]
+LOG_ENDPOINT = "https://logs.example.com/v1"
+LOG_BACKEND = "custom"
+
+# Secrets are set outside the file, never committed:
+#   npx wrangler secret put LOG_API_KEY

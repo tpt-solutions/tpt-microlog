@@ -1,0 +1,16 @@
+{
+  "name": "tpt-microlog-cloudflare-worker-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "tpt-microlog": "file:../../../tpt-microlog-wasm"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
