@@ -1,0 +1,12 @@
+{
+  "name": "tpt-microlog-winston-recipe",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "tpt-microlog": "file:../../../tpt-log-wasm",
+    "winston": "^3.17.0"
+  }
+}
