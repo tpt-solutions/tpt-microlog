@@ -89,6 +89,17 @@ export class MicroLog {
   /** Entries currently buffered. */
   queued(): number;
 
+  /**
+   * Delivery counters, with snake_case keys matching the native `stats()`:
+   * `delivered_entries`, `dropped_entries`, `queued` and `max_buffer`.
+   */
+  stats(): {
+    delivered_entries: number;
+    dropped_entries: number;
+    queued: number;
+    max_buffer: number;
+  };
+
   /** Log a message at an explicit level (`"TRACE"`..`"FATAL"`). */
   logWithLevel(level: string, message: string, metadata?: Metadata): void;
   trace(message: string, metadata?: Metadata): void;

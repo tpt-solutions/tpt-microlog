@@ -675,9 +675,8 @@ impl MicroLog {
         self.inner.buffer.borrow().len()
     }
 
-    /// Delivery counters as a plain JS object:
-    /// `{ deliveredEntries, droppedEntries, queued, maxBuffer }`. The native
-    /// `stats()` shape (snake_case keys) is mirrored where applicable.
+    /// Delivery counters as a plain JS object with snake_case keys, matching the
+    /// native `stats()`: `{ delivered_entries, dropped_entries, queued, max_buffer }`.
     #[wasm_bindgen(js_name = stats)]
     pub fn stats(&self) -> JsValue {
         let obj = Object::new();

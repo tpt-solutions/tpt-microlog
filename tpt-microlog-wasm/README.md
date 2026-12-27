@@ -176,7 +176,7 @@ are safe in a Worker secret but must never be shipped to browsers.
 | `free()` | Frees the underlying WASM object, also invoked by `Symbol.dispose` |
 | `event(name, fields?, options?)` | Structured event; augment `EventMap` for type-checked names |
 | `queued()` | Entries currently buffered |
-| `stats()` | Delivery counters (`deliveredEntries`, `droppedEntries`, `queued`, ...) |
+| `stats()` | Delivery counters: `delivered_entries`, `dropped_entries`, `queued`, `max_buffer` (snake_case, as in the native API) |
 | `endpoint` | The configured delivery endpoint |
 | `version()` | Library version string |
 
