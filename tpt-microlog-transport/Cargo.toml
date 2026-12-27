@@ -31,6 +31,8 @@ sha2 = { workspace = true }
 
 [build-dependencies]
 tonic-build = "0.12"
+# Bundled protoc, so building from source needs no system protobuf-compiler.
+protoc-bin-vendored = "3"
 
 [dev-dependencies]
 tempfile = "3"
