@@ -421,11 +421,13 @@ mod native {
     fn set_on_error(callback: Option<Py<PyAny>>) {
         match callback {
             None => tpt_microlog_core::set_on_error(None),
-            Some(cb) => tpt_microlog_core::set_on_error(Some(Arc::new(move |kind: &str, msg: &str| {
-                Python::attach(|py| {
-                    let _ = cb.call1(py, (kind, msg));
-                });
-            }))),
+            Some(cb) => {
+                tpt_microlog_core::set_on_error(Some(Arc::new(move |kind: &str, msg: &str| {
+                    Python::attach(|py| {
+                        let _ = cb.call1(py, (kind, msg));
+                    });
+                })))
+            }
         }
     }
 
