@@ -7,6 +7,15 @@ and this crate adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 
 ## [Unreleased]
 
+### Changed — dependencies
+
+- Dropped `parking_lot`, `rand`, `hostname`, `base64` and `thiserror`. Their uses are now
+  served by small internal modules: a std-backed lock shim (`lock()`/`read()`/`write()`
+  return guards directly and recover from poisoning), a seeded RNG for retry jitter and
+  trace/WAL identifiers, a hostname lookup for enrichment, a standard padded base64 codec
+  for WAL frames (the WAL format is unchanged), and hand-written `Display` and
+  `std::error::Error` impls for `TransportError` with the same messages.
+
 ### Changed — crate rename
 
 - Renamed the package `tpt-log-core` to `tpt-microlog-core`; the Rust import path is now
