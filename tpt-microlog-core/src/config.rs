@@ -420,7 +420,7 @@ pub struct Config {
 
 impl Default for Config {
     fn default() -> Self {
-        let hostname = hostname::get().ok().and_then(|h| h.into_string().ok());
+        let hostname = crate::host::hostname();
         Self {
             service: hostname,
             backend: String::from(backend::CONSOLE),
@@ -906,7 +906,7 @@ impl Config {
     /// real machine hostname (or `TPT_LOG_HOST`); it is *not* the service name.
     pub fn host_and_process(&self) -> (String, String) {
         let host = env_opt("TPT_LOG_HOST")
-            .or_else(|| hostname::get().ok().and_then(|h| h.into_string().ok()))
+            .or_else(crate::host::hostname)
             .unwrap_or_else(|| "unknown".to_string());
         let pid = std::process::id().to_string();
         (host, pid)

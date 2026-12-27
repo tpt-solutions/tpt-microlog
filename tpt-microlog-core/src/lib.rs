@@ -12,6 +12,7 @@ pub mod entry;
 pub mod events;
 pub mod filter;
 pub mod governor;
+mod host;
 pub mod health;
 pub mod integrations;
 pub mod level;
