@@ -112,7 +112,7 @@ as the first line (Taplo / Even Better TOML), or point your editor at
 
 ```toml
 # tpt-log.toml
-backend = "none"             # none|custom|datadog|elasticsearch|cloudwatch|prometheus|grpc|udp|tcp|file
+backend = "none"             # none|console|custom|datadog|elasticsearch|cloudwatch|loki|splunk|otlp-http|prometheus|grpc|udp|tcp|file|fanout
 service = "checkout-api"
 batch_size = 100
 flush_interval_ms = 1000
@@ -131,7 +131,11 @@ enrichment = true
 Environment variables: `TPT_LOG_BACKEND`, `TPT_LOG_ENDPOINT`, `TPT_LOG_API_KEY`,
 `TPT_LOG_SERVICE`, `TPT_LOG_BATCH_SIZE`, `TPT_LOG_FLUSH_INTERVAL_MS`,
 `TPT_LOG_WAL_ENABLED`, `TPT_LOG_WAL_DIR`, `TPT_LOG_MIN_LEVEL`,
-`TPT_LOG_SAMPLE_RATE`, `TPT_LOG_ENRICHMENT`, `TPT_LOG_FAST_MODE`.
+`TPT_LOG_SAMPLE_RATE`, `TPT_LOG_ENRICHMENT`, `TPT_LOG_FAST_MODE`, `TPT_LOG_QUEUE_CAPACITY`,
+`TPT_LOG_QUEUE_FULL_POLICY`, `TPT_LOG_DURABILITY`, `TPT_LOG_SHUTDOWN_TIMEOUT_MS`,
+`TPT_LOG_WAL_RETRY_INTERVAL_MS`, `TPT_LOG_REDACT_KEYS`, `TPT_LOG_REDACT_BUILTIN`,
+`TPT_LOG_DEDUP_WINDOW_MS`, `TPT_LOG_RATE_LIMIT_PER_SEC`, `TPT_LOG_HEALTH_BIND`. The
+[JSON Schema](tpt-log.schema.json) lists every key and its `TPT_LOG_*` name.
 
 Defaults live in the [`defaults`] module (`BATCH_SIZE`, `FLUSH_INTERVAL_MS`,
 `MEMORY_LIMIT_BYTES`, `QUEUE_CAPACITY`, `COMPRESSION_LEVEL`, `RETRY_BASE_MS`,
@@ -147,8 +151,14 @@ Defaults live in the [`defaults`] module (`BATCH_SIZE`, `FLUSH_INTERVAL_MS`,
 | `metric(name, value, tags)` | Numeric metric with optional tags |
 | `span(name, trace_id, span_id, ...)` | Distributed-trace span |
 | `queued()` | Entries still buffered in the queue |
+| `inflight()` | Entries in a batch currently being delivered |
+| `flush()` | Bounded, synchronous flush of buffered entries |
 | `stats()` | Ingest/flush/drop counters |
+| `health()` | Snapshot of queue, WAL and worker state (also served at `/healthz` when `health_bind` is set) |
 | `shutdown()` | Flush and drain (idempotent) |
+
+Internal failures (delivery, WAL, worker, config) can be routed to a handler with
+`set_on_error` instead of stderr.
 
 Entries serialize to JSON via serde, with `message`, `level`, `log_type`,
 `timestamp`, and a free-form `metadata` map.
@@ -192,8 +202,10 @@ mlog!(log, Info, "user logged in", user_id = 123, ip = "1.2.3.4");
 cargo run --release -p tpt-microlog-core --example throughput -- 1000000
 ```
 
-Measured ~450,000 logs/sec ingest on the `none` backend (release build,
-development laptop) against a > 100,000 logs/sec target.
+Measured ~365,000 logs/sec ingest and ~347,000 logs/sec end-to-end (batching and
+compression included) on the `none` backend, 1 M entries, release build, against a
+> 100,000 logs/sec target. Figures are from the Phase 9 re-measurement; see the
+[root README](../README.md#performance).
 
 ## Changelog and compatibility
 

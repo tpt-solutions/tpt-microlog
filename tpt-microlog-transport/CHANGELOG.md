@@ -7,15 +7,16 @@ and this crate adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 
 ## [Unreleased]
 
-### Changed â crate rename
+### Changed — crate rename
 
 - Renamed the package `tpt-log-transport` to `tpt-microlog-transport`; the Rust import
   path is now `tpt_microlog_transport`.
 
-### Fixed â build
+### Fixed — build
 
-- The build script uses `tonic-build` 0.12, matching `tonic` 0.12. The 0.14 release
-  removed `tonic_build::configure()`, so the crate did not compile.
+- The build script uses `tonic-build` 0.13, matching `tonic` 0.13 (generated code built
+  against 0.12 did not match the 0.13 runtime). `protoc` comes from `protoc-bin-vendored`
+  unless `PROTOC` is set, so no system protobuf compiler is needed.
 - `sha2` is pinned to 0.10 to match `hmac` 0.12. With `sha2` 0.11 the SigV4 signer
   did not compile (`digest` version mismatch).
 
@@ -74,6 +75,9 @@ and this crate adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 ### Added
 
 - `TransportError::RateLimited { message, retry_after_ms }`.
+- Backends: `loki` (`LokiAdapter`), `splunk` (`SplunkAdapter`, HTTP Event Collector),
+  `otlp-http` (`OtlpHttpAdapter`, OTLP JSON over HTTP), `console` (`ConsoleTransport`)
+  and `fanout` (`RoutingTransport`, with `failover = true` for ordered failover).
 
 ## [0.1.0] - 2026-09-29
 

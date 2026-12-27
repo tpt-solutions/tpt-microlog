@@ -7,13 +7,10 @@ and this crate adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 
 ## [Unreleased]
 
-### Changed â crate rename
+### Changed — crate rename
 
 - Renamed the package `tpt-log-core` to `tpt-microlog-core`; the Rust import path is now
   `tpt_microlog_core`. The crate directory moved to `tpt-microlog-core/`.
-- Fixed: the tracing and `log` integrations skip records from every tpt-microlog crate
-  by their `tpt_microlog_*` target prefix (the `tpt_log_*` check was not updated and
-  would have let internal records feed back into the pipeline).
 
 ### Changed — Phase 10 adapter correctness
 
@@ -74,6 +71,17 @@ and this crate adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 
 - `MicroLog::flush()` — bounded, synchronous flush of buffered entries.
 - `MicroLog::inflight()`, `Stats::dropped_entries`, `detach_after_fork()`.
+- `MicroLog::health()` and `set_on_error` (delivery, WAL, worker and config failures are
+  reported to the handler instead of stderr; identical messages are rate-limited).
+- Redaction: `redact_keys`, `redact_patterns` and `redact_builtin` mask secrets and PII
+  before entries reach the WAL or a transport.
+- Volume governors: `dedup_window_ms` (folds bursts into `repeat_count`),
+  `rate_limit_per_sec`, `adaptive_sampling`, `daily_budget_entries`, and an error-triggered
+  flight recorder (`flight_recorder_size`). WARN and above are never sampled or limited.
+- Trace correlation: W3C `traceparent` parsing and span guards that stamp `trace_id` and
+  `span_id` on entries; typed events via the `Event` trait.
+- Integrations: `tracing` layer (feature `tracing`), `log` backend (feature `log`),
+  `install_panic_hook` and the `mlog!` macro.
 - `QueueFullPolicy`, `Durability`, and `Secret` (redacted credential wrapper)
   exported from the crate root.
 - `WalFrame` carries `entry_count`; `Wal::pending_paths()`/`read_frame()` for
@@ -81,8 +89,14 @@ and this crate adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 
 ### Fixed
 
+- The tracing and `log` integrations skip records from every tpt-microlog crate by their
+  `tpt_microlog_*` target prefix. The old `tpt_log_*` check was not updated in the rename
+  and would have let internal records feed back into the pipeline.
+
+### Changed — performance
+
 - Throughput re-measured after the hot-path rework: ~365k ingest /
-  ~347k end-to-end entries/sec (1 M entries, `none` backend) — measurably
+  ~347k end-to-end entries/sec (1 M entries, `none` backend), measurably
   faster than the 0.1.0 pipeline on identical hardware.
 
 ## [0.1.0] - 2026-09-29

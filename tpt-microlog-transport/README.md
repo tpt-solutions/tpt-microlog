@@ -51,15 +51,23 @@ without an `api_key`, or a `grpc` backend without a `grpc_endpoint`).
 | `backend` | Type | Endpoint source | Notes |
 | --- | --- | --- | --- |
 | `none` | `NullTransport` | — | Discards batches; benchmarking and tests |
-| `custom` | `HttpTransport` | `endpoint` | Generic JSON `POST` |
+| `console` | `ConsoleTransport` | — | Prints entries to stdout (`stdout` is accepted as an alias) |
+| `custom` (or `http`) | `HttpTransport` | `endpoint` | Generic JSON `POST` |
 | `datadog` | `HttpTransport` + `adapters::datadog` | default `https://http-intake.logs.datadoghq.com/api/v2/logs` | Logs API v2, `DD-API-KEY` header |
 | `elasticsearch` | `HttpTransport` + `adapters::elasticsearch` | default `http://localhost:9200` | Bulk API, NDJSON |
 | `cloudwatch` | `HttpTransport` + `adapters::cloudwatch` | AWS regional endpoint | `PutLogEvents` signed with SigV4 |
+| `loki` | `LokiAdapter` | `endpoint` | Grafana Loki push API, grouped into streams by service and level |
+| `splunk` | `SplunkAdapter` | `endpoint` | Splunk HTTP Event Collector (HEC) |
+| `otlp-http` | `OtlpHttpAdapter` | `endpoint` (default `http://localhost:4318`) | OTLP logs over HTTP with JSON encoding (`/v1/logs`) |
 | `prometheus` | `HttpTransport` + `adapters::prometheus` | `prometheus_bind` | Embedded `/metrics` pull endpoint |
 | `grpc` | `GrpcTransport` | `grpc_endpoint` (`host:port`) | OTLP logs over gRPC |
 | `udp` | `UdpTransport` | `net_endpoint` | Fire-and-forget datagrams |
 | `tcp` | `TcpTransport` | `net_endpoint` | Ordered newline-delimited stream |
 | `file` | `FileTransport` | `file_path` | JSONL with size/time rotation |
+| `fanout` | `RoutingTransport` | `backends` | Sends each batch to every listed backend; `failover = true` tries them in order instead |
+
+Backend names are validated against `tpt_microlog_core::config::backend`; `describe`
+returns a human-readable summary of what `build_transport` would construct.
 
 ## Writing a custom transport
 
@@ -102,7 +110,10 @@ format:
 
 - `datadog` — Logs API v2 envelope with attributes and tags.
 - `elasticsearch` — Bulk API action/ document pairs.
-- `cloudwatch` — `LogStreamEvent` batches paired with `sequenceToken` handling.
+- `cloudwatch` — `PutLogEvents` batches (sorted by timestamp, within service limits).
+- `loki` — push API streams grouped by service and level.
+- `splunk` — HTTP Event Collector events.
+- `otlp_http` — OTLP `ExportLogsServiceRequest` JSON posted to `/v1/logs`.
 - `sigv4` — AWS Signature Version 4 request signing (HMAC-SHA256).
 - `prometheus` — text exposition of metric entries.
 
@@ -114,8 +125,10 @@ cargo test -p tpt-microlog-transport
 ```
 
 `build.rs` compiles the vendored OpenTelemetry proto definitions from
-`proto/opentelemetry/` into `src/gen.rs` at build time via `tonic-build`, so no
-network access is required at build time.
+`proto/opentelemetry/` into `src/gen.rs` at build time via `tonic-build` 0.13. Because
+`tonic-build` needs `protoc`, the build uses the bundled binary from
+`protoc-bin-vendored` unless the `PROTOC` environment variable is already set, so no
+system protobuf compiler or network access is required.
 
 ## Changelog and compatibility
 
