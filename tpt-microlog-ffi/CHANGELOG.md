@@ -9,7 +9,7 @@ C ABI changes are treated as breaking and will require a major version bump.
 
 ## [Unreleased]
 
-### Changed â crate rename
+### Changed — crate rename
 
 - Renamed the package `tpt-log-ffi` to `tpt-microlog-ffi`. The library artifact stays
   `libtpt_log_ffi` (pinned with `[lib] name`), and every `tpt_log_*` C symbol is
@@ -30,6 +30,10 @@ C ABI changes are treated as breaking and will require a major version bump.
 - `tpt_log_flush()` — bounded synchronous flush.
 - `tpt_log_stats_json()` — delivery statistics as JSON into a caller buffer
   (`TPT_LOG_STATS_TOO_SMALL` = -2 when the buffer is too small).
+- `tpt_log_health_json()` — health snapshot as JSON into a caller buffer.
+- `tpt_log_set_error_callback()` — receives internal failures as `(kind, message)`
+  instead of stderr.
+- `tpt_log_create_from_toml()` — creates a logger from `tpt-log.toml` text.
 
 ## [0.1.0] - 2026-09-29
 

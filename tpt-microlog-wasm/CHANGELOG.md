@@ -9,7 +9,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Changed â crate rename
+### Changed — crate rename
 
 - Renamed the package `tpt-log-wasm` to `tpt-microlog-wasm`. The library artifact stays
   `tpt_log_wasm` (pinned with `[lib] name`), so the npm `dist/tpt_log_wasm*` files and

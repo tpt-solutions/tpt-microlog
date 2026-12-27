@@ -83,7 +83,13 @@ tpt_log_destroy(log);
 | `tpt_log_create` | Creates a logger from a config; `NULL` uses all defaults. Returns `NULL` on failure |
 | `tpt_log_trace` … `tpt_log_fatal` | Level-based logging with optional metadata |
 | `tpt_log_log` | Logging with an explicit `tpt_log_level` code |
+| `tpt_log_log_json` | Logging with metadata as a JSON object string, so nested values are allowed |
 | `tpt_log_metric` | Records a numeric metric with optional tags |
+| `tpt_log_flush` | Bounded, synchronous flush (best-effort; check `tpt_log_stats_json` afterwards) |
+| `tpt_log_stats_json` | Delivery statistics as JSON into a caller buffer (`TPT_LOG_STATS_TOO_SMALL` = -2 if the buffer is too small) |
+| `tpt_log_health_json` | Health snapshot as JSON into a caller buffer |
+| `tpt_log_set_error_callback` | Receives internal failures as `(kind, message)` instead of stderr |
+| `tpt_log_create_from_toml` | Creates a logger from `tpt-log.toml` text instead of the struct |
 | `tpt_log_shutdown` | Flushes pending batches and drains the WAL (idempotent) |
 | `tpt_log_destroy` | Frees the handle; flushes implicitly |
 | `tpt_log_queued` | Entries still buffered in the ingestion queue |
@@ -109,8 +115,9 @@ numbers mean "use the default". `wal_enabled` is a tri-state: `-1` default,
 | `wal_enabled` | default | Tri-state WAL switch |
 | `wal_dir` | platform default | WAL directory |
 
-Backends: `none`, `http`, `datadog`, `elasticsearch`, `cloudwatch`,
-`prometheus`, `grpc`, `udp`, `tcp`, `file`.
+Backends: `none`, `console`, `custom` (alias `http`), `datadog`, `elasticsearch`,
+`cloudwatch`, `loki`, `splunk`, `otlp-http`, `prometheus`, `grpc`, `udp`, `tcp`, `file`,
+`fanout`. The full set of options is in the [`tpt-log.toml` schema](../tpt-microlog-core/tpt-log.schema.json).
 
 ## Error handling
 
@@ -123,6 +130,7 @@ Every fallible function returns an `int32_t` code from `tpt_log_code`:
 | `TPT_LOG_INVALID_UTF8` | 2 | A string argument was not valid UTF-8 |
 | `TPT_LOG_CONFIG_ERROR` | 3 | The configuration was rejected |
 | `TPT_LOG_INVALID_METADATA` | 4 | The `k=v` metadata string could not be parsed |
+| `TPT_LOG_PANIC` | 5 | A panic was caught at the C boundary instead of unwinding into the caller |
 
 A logging or metric call returns the error code immediately and does **not**
 enqueue the entry, so malformed metadata is never silently dropped. Commas

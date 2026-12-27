@@ -125,9 +125,15 @@ durations and times are rendered as strings. The handler never closes the
 | `Trace` / `Debug` / `Info` / `Warn` / `Error` / `Fatal` | Level logging with an optional metadata map |
 | `Metric(name string, value float64, tags map[string]string) error` | Numeric metric with tags |
 | `Queued() int` | Entries still buffered in the ingestion queue |
+| `Flush() error` | Bounded synchronous flush of buffered entries |
+| `Stats() (Stats, error)` | Delivery counters (delivered batches and entries, WAL writes, drops) |
+| `Health() (Health, error)` | Snapshot of queue depth, capacity and worker status |
 | `Shutdown() error` | Flushes and drains the WAL (idempotent) |
 | `Close() error` | Flushes implicitly and releases the native handle |
 | `Version() string` | Native library version string |
+| `NewFromTOML(toml string) (*MicroLog, error)` | Creates a logger from `tpt-log.toml` text |
+| `SetErrorHandler(h ErrorHandler)` | Receives internal failures as `(kind, message)` instead of stderr |
+| `NewSlogHandler(log, opts)` | A `log/slog` handler (see above) |
 
 All logging methods return an error describing the most recent native failure
 via `tpt_log_last_error()`.
@@ -142,11 +148,14 @@ via `tpt_log_last_error()`.
 | `Service` | — | Logical service name |
 | `BatchSize` | `100` | Entries per batch |
 | `FlushInterval` | `1.0` s | Seconds between flushes |
+| `CompressionLevel` | `3` | zstd level |
 | `MaxRetries` | `10` | Delivery attempts |
-| `WalEnabled` | `false` | Persist failed batches to disk for replay |
+| `WalEnabled` | `false` | Persist failed batches to disk for replay. The Go zero value disables the WAL, so set it to `true` explicitly |
+| `WalDir` | platform default | WAL directory |
 
-Backends: `none`, `http`, `datadog`, `elasticsearch`, `cloudwatch`,
-`prometheus`, `grpc`, `udp`, `tcp`, `file`.
+Backends: `none`, `console`, `custom` (alias `http`), `datadog`, `elasticsearch`,
+`cloudwatch`, `loki`, `splunk`, `otlp-http`, `prometheus`, `grpc`, `udp`, `tcp`,
+`file`, `fanout`.
 
 ## Concurrency and lifetime
 

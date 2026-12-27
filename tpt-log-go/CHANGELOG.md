@@ -24,6 +24,10 @@ the versions published by `tpt-microlog-ffi`.
 
 - `MicroLog.Flush()` — bounded synchronous flush.
 - `MicroLog.Stats()` — delivery counters (`Stats` struct).
+- `MicroLog.Health()` — queue and worker snapshot (`Health` struct).
+- `SetErrorHandler` — receives internal failures as `(kind, message)` instead of stderr.
+- `NewFromTOML` — creates a logger from `tpt-log.toml` text.
+- `NewSlogHandler` — a `log/slog` handler that forwards records, attributes and groups.
 
 ## [0.1.0] - 2026-09-29
 

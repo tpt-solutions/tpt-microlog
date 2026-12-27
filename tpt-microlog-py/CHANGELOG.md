@@ -9,7 +9,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Changed â crate rename
+### Changed — crate rename
 
 - Renamed the package `tpt-log-py` to `tpt-microlog-py`. The Python import path
   (`tpt_microlog`) and the `tpt_microlog._native` module are unchanged.
@@ -37,6 +37,15 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - `flush()`, `stats()` (dict of delivery counters), context-manager support
   (`with MicroLog(...) as log:`), and `_detach_after_fork()`.
+- `health()` snapshot and `set_on_error(callback)` for internal failures.
+- `tpt_microlog.handler.MicroLogHandler`: a stdlib `logging.Handler` (`CRITICAL` maps to
+  FATAL, `extra=` fields become metadata).
+- `trace_span(name, traceparent=None)`, `current_trace()` and `TraceContext` for W3C
+  trace context, and `event()` for typed events (dataclasses and pydantic v2 models).
+- Options for redaction (`redact_keys`, `redact_patterns`, `redact_builtin`), filtering
+  (`filter_tags`, `filter_regex`, `sample_rate_by_level`), volume control (`dedup_window_ms`,
+  `rate_limit_per_sec`), `queue_full_policy`, `durability`, `preset`, `health_bind`, and
+  `backends`/`failover` routing.
 
 ## [0.1.0] - 2026-09-29
 

@@ -74,9 +74,17 @@ below DEBUG map to TRACE.
 | `metric(name, value, tags=None)` | Numeric metric with optional tags |
 | `span(name, trace_id, span_id, parent_span_id=None, duration_us=0)` | Distributed-trace span |
 | `queued()` | Entries still buffered in the ingestion queue |
+| `flush()` | Bounded synchronous flush; returns `bool` |
+| `stats()` | Dict of delivery counters |
+| `health()` | Dict snapshot of queue, WAL and worker state |
+| `trace_span(name, traceparent=None)` | Context manager: log calls inside it carry `trace_id` and `span_id`; yields a `TraceContext` |
+| `event(name_or_model, **fields)` | Typed event (a name, a dataclass or a pydantic v2 model) |
 | `backend` | Property returning the configured backend name |
 | `shutdown()` | Flush and drain (idempotent) |
+| `with MicroLog(...) as log:` | Context manager; calls `shutdown()` on exit |
 | `load_config(path)` | Builds a `MicroLog` from a `tpt-log.toml` file |
+| `set_on_error(callback)` | Receives internal failures as `(kind, message)`; `None` restores stderr |
+| `current_trace()`, `TraceContext` | The active W3C trace context, and its `traceparent` header |
 | `tpt_microlog.__version__` | Installed package version |
 
 ### Constructor options
@@ -86,7 +94,7 @@ environment variables.
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `backend` | `none` | `none`, `custom`/`http`, `datadog`, `elasticsearch`, `cloudwatch`, `prometheus`, `grpc`, `udp`, `tcp`, `file` |
+| `backend` | `none` | `none`, `console`, `custom`/`http`, `datadog`, `elasticsearch`, `cloudwatch`, `loki`, `splunk`, `otlp-http`, `prometheus`, `grpc`, `udp`, `tcp`, `file`, `fanout` |
 | `endpoint` | backend default | Base URL for HTTP-style backends |
 | `api_key` | none | Secret token |
 | `service` | none | Service name attached to every entry |
@@ -101,6 +109,16 @@ environment variables.
 | `sample_rate` | `1.0` | Fraction of entries delivered (0.0–1.0) |
 | `enrichment` | `False` | Attach hostname / PID / service |
 | `extra_headers` | none | List of `"Name=Value"` HTTP headers |
+| `redact_keys` / `redact_patterns` / `redact_builtin` | none / none / `False` | Mask metadata keys, regexes, or built-in detectors (email, card, SSN, JWT, ...) before anything is stored or sent |
+| `filter_tags` / `filter_regex` | none | Drop entries carrying a `"tag=value"` pair, or whose message matches |
+| `sample_rate_by_level` | none | Per-level sampling, e.g. `{"DEBUG": 0.1}`; WARN and above are never sampled |
+| `queue_full_policy` | `block` | `block`, `drop_newest` or `drop_oldest` |
+| `durability` | `best-effort` | `wal-first` writes each batch to the WAL before the first send |
+| `preset` | none | `dev`, `prod`, `grafana-loki` and others, applied before other options |
+| `dedup_window_ms` / `rate_limit_per_sec` | off | Fold repeated entries into `repeat_count`; cap routine (below WARN) volume |
+| `health_bind` | none | `host:port` serving `/healthz` and `/stats` |
+
+The stub file lists every option with its meaning.
 
 Type stubs are shipped in `tpt_microlog/_native.pyi` and the package is marked
 `py.typed`, so type checkers see the full API.

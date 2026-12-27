@@ -174,7 +174,9 @@ are safe in a Worker secret but must never be shipped to browsers.
 | `shutdown()` | Stops the timer, flushes, and stops retrying (idempotent) |
 | `dispose()` | Releases the background timer and unload hooks |
 | `free()` | Frees the underlying WASM object, also invoked by `Symbol.dispose` |
+| `event(name, fields?, options?)` | Structured event; augment `EventMap` for type-checked names |
 | `queued()` | Entries currently buffered |
+| `stats()` | Delivery counters (`deliveredEntries`, `droppedEntries`, `queued`, ...) |
 | `endpoint` | The configured delivery endpoint |
 | `version()` | Library version string |
 
@@ -192,6 +194,11 @@ are safe in a Worker secret but must never be shipped to browsers.
 | `minLevel` | `DEBUG` | Drop entries below this level |
 | `sampleRate` | `1.0` | Fraction of entries kept (0.0–1.0) |
 | `maxBuffer` | `10000` | Cap during outages; oldest entries are dropped |
+| `maxRetries` | `10` | Attempts per batch before it is dropped and counted |
+| `redactKeys` | — | Metadata keys (case-insensitive) whose values are masked |
+| `redactPatterns` | — | Regular expressions masked in messages and string metadata |
+| `redactBuiltin` | `false` | Mask emails, card numbers, SSNs, JWTs, bearer tokens and AWS keys |
+| `onError` | `console.warn` | `(kind, message) => void` for internal failures |
 
 ## Platform differences
 
