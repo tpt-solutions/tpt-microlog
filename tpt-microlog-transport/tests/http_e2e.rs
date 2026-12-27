@@ -222,11 +222,13 @@ fn wal_replay_after_permanent_outage() {
     drop(log1); // release the WAL namespace lock
 
     // The batch landed in the WAL namespace this identity resolves to.
-    let ns_dir = cfg1.resolved_wal_dir().join(tpt_microlog_core::wal::namespace(
-        cfg1.service.as_deref(),
-        &cfg1.backend,
-        cfg1.endpoint.as_deref(),
-    ));
+    let ns_dir = cfg1
+        .resolved_wal_dir()
+        .join(tpt_microlog_core::wal::namespace(
+            cfg1.service.as_deref(),
+            &cfg1.backend,
+            cfg1.endpoint.as_deref(),
+        ));
     let wal = tpt_microlog_core::wal::Wal::open(&ns_dir, 10 * 1024 * 1024).unwrap();
     assert_eq!(
         wal.len(),
