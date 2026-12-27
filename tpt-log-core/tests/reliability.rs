@@ -378,3 +378,64 @@ fn shutdown_releases_the_wal_lock_for_a_recreated_logger() {
     drop(reopened);
     drop(first);
 }
+
+/// Regression: a send blocked past the shutdown budget used to take its batch
+/// with it. That batch is in neither the channel nor the WAL, so when the
+/// process exited it vanished with no counter and no message.
+#[test]
+fn shutdown_budget_expiring_mid_send_still_persists_the_in_flight_batch() {
+    struct BlockedThenFails;
+    impl Transport for BlockedThenFails {
+        fn send(&self, _b: &CompressedBatch) -> Result<(), TransportError> {
+            std::thread::sleep(Duration::from_millis(900)); // a hung connect
+            Err(TransportError::Transient("backend unreachable".into()))
+        }
+        fn name(&self) -> &str {
+            "blocked"
+        }
+    }
+    fn wal_files(dir: &std::path::Path) -> usize {
+        let mut n = 0;
+        let mut stack = vec![dir.to_path_buf()];
+        while let Some(d) = stack.pop() {
+            for e in std::fs::read_dir(&d).into_iter().flatten().flatten() {
+                let p = e.path();
+                if p.is_dir() {
+                    stack.push(p);
+                } else if p.extension().is_some_and(|x| x == "wal") {
+                    n += 1;
+                }
+            }
+        }
+        n
+    }
+
+    let tmp = tempfile::tempdir().unwrap();
+    let mut cfg = base_config(tmp.path());
+    cfg.wal_enabled = true;
+    cfg.shutdown_timeout_ms = 150;
+    cfg.max_retries = 1;
+    cfg.batch_size = 1;
+    let log = MicroLog::new(cfg, Arc::new(BlockedThenFails));
+    log.info("must not be lost");
+    std::thread::sleep(Duration::from_millis(150)); // let the worker pick it up and block
+
+    let started = Instant::now();
+    log.shutdown();
+    assert!(
+        started.elapsed() < Duration::from_millis(700),
+        "shutdown must honour its budget, took {:?}",
+        started.elapsed()
+    );
+    assert_eq!(
+        wal_files(tmp.path()),
+        1,
+        "the in-flight batch was spilled to the WAL"
+    );
+
+    // The blocked send eventually fails and would normally fall back to the WAL
+    // itself: it must not write a second copy of what shutdown already saved.
+    std::thread::sleep(Duration::from_millis(1500));
+    assert_eq!(wal_files(tmp.path()), 1, "no duplicate WAL copy");
+    assert_eq!(log.stats().dropped_batches.load(AtomicOrder::Relaxed), 0);
+}

@@ -93,6 +93,26 @@ impl Drop for BusyGuard<'_> {
     }
 }
 
+/// The batch the delivery worker is working on right now. It is in neither the
+/// dispatch channel nor (usually) the WAL, so if a `shutdown()` budget expires
+/// while a send is blocked, this is the one batch that would otherwise vanish
+/// when the process exits.
+struct InFlight {
+    batch: CompressedBatch,
+    /// A copy exists in the WAL (wal-first pre-write, or a shutdown spill).
+    /// Claimed with compare-exchange so it is persisted at most once.
+    persisted: AtomicBool,
+}
+
+/// Clears the in-flight slot even if delivery panics.
+struct ClearInFlight<'a>(&'a Mutex<Option<Arc<InFlight>>>);
+
+impl Drop for ClearInFlight<'_> {
+    fn drop(&mut self) {
+        *self.0.lock() = None;
+    }
+}
+
 struct DeliveryEngine {
     transport: Arc<dyn Transport>,
     retry: RetryPolicy,
@@ -108,6 +128,7 @@ struct DeliveryEngine {
     busy: AtomicU64,
     stop_requested: Arc<AtomicBool>,
     tick_ms: u64,
+    inflight: Mutex<Option<Arc<InFlight>>>,
 }
 
 impl DeliveryEngine {
@@ -184,7 +205,8 @@ impl DeliveryEngine {
             .store(crate::entry::now_millis(), Ordering::Relaxed);
     }
 
-    fn dispatch(&self, batch: &CompressedBatch) {
+    fn dispatch(&self, flight: &InFlight) {
+        let batch = &flight.batch;
         // The sender already counted this batch as in flight (see
         // `flush_batch`), so the channel→worker hand-off never looks idle;
         // this guard only releases the count when delivery finishes.
@@ -193,6 +215,7 @@ impl DeliveryEngine {
             if let Some(wal) = &self.wal {
                 match wal.write(batch) {
                     Ok(path) => {
+                        flight.persisted.store(true, Ordering::SeqCst);
                         self.stats.wal_writes.fetch_add(1, Ordering::Relaxed);
                         match self.deliver_one(batch, &self.retry) {
                             RetryOutcome::Delivered { attempts: _ } => {
@@ -225,15 +248,25 @@ impl DeliveryEngine {
                     .fetch_add(batch.payload.entry_count as u64, Ordering::Relaxed);
             }
             _ => {
-                let stored = self
-                    .wal
-                    .as_ref()
-                    .map(|w| w.write(batch).is_ok())
-                    .unwrap_or(false);
-                if stored {
-                    self.stats.wal_writes.fetch_add(1, Ordering::Relaxed);
-                } else {
-                    self.stats.dropped_batches.fetch_add(1, Ordering::Relaxed);
+                // A shutdown that ran out of budget may already have saved
+                // this batch; claim the right to persist it so it is written
+                // exactly once.
+                if flight
+                    .persisted
+                    .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
+                    .is_ok()
+                {
+                    let stored = self
+                        .wal
+                        .as_ref()
+                        .map(|w| w.write(batch).is_ok())
+                        .unwrap_or(false);
+                    if stored {
+                        self.stats.wal_writes.fetch_add(1, Ordering::Relaxed);
+                    } else {
+                        flight.persisted.store(false, Ordering::SeqCst);
+                        self.stats.dropped_batches.fetch_add(1, Ordering::Relaxed);
+                    }
                 }
             }
         }
@@ -306,6 +339,33 @@ impl DeliveryEngine {
     /// Spill batches still sitting in the dispatch channel to the WAL (or
     /// count them dropped) — used when `shutdown()` runs out of budget.
     fn spill_dispatch_to_wal(&self) {
+        let mut spilled = 0usize;
+        let mut lost = 0usize;
+        // First the batch a blocked send is holding (see `InFlight`).
+        let flight = self.inflight.lock().clone();
+        if let Some(flight) = flight {
+            if flight
+                .persisted
+                .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
+                .is_ok()
+            {
+                let stored = self
+                    .wal
+                    .as_ref()
+                    .map(|w| w.write(&flight.batch).is_ok())
+                    .unwrap_or(false);
+                if stored {
+                    spilled += 1;
+                    self.stats.wal_writes.fetch_add(1, Ordering::Relaxed);
+                } else {
+                    flight.persisted.store(false, Ordering::SeqCst);
+                    self.stats.dropped_batches.fetch_add(1, Ordering::Relaxed);
+                    self.stats
+                        .dropped_entries
+                        .fetch_add(flight.batch.payload.entry_count as u64, Ordering::Relaxed);
+                }
+            }
+        }
         while let Ok(batch) = self.rx.try_recv() {
             // Counted at send time; this batch leaves the pipeline here.
             self.busy.fetch_sub(1, Ordering::AcqRel);
@@ -315,14 +375,30 @@ impl DeliveryEngine {
                 .map(|w| w.write(&batch).is_ok())
                 .unwrap_or(false);
             if stored {
+                spilled += 1;
                 self.stats.wal_writes.fetch_add(1, Ordering::Relaxed);
             } else {
+                lost += 1;
                 let entries = batch.payload.entry_count as u64;
                 self.stats.dropped_batches.fetch_add(1, Ordering::Relaxed);
                 self.stats
                     .dropped_entries
                     .fetch_add(entries, Ordering::Relaxed);
             }
+        }
+        if lost > 0 {
+            crate::diag::report(
+                "delivery",
+                &format!("shutdown budget expired and the WAL is unavailable: {lost} undelivered batch(es) lost"),
+            );
+        }
+        if spilled > 0 {
+            crate::diag::report(
+                "wal",
+                &format!(
+                    "shutdown budget expired: persisted {spilled} undelivered batch(es) to the WAL for the next start"
+                ),
+            );
         }
     }
 
@@ -337,7 +413,15 @@ impl DeliveryEngine {
                 return;
             }
             match self.rx.recv_timeout(poll) {
-                Ok(batch) => self.dispatch(&batch),
+                Ok(batch) => {
+                    let flight = Arc::new(InFlight {
+                        batch,
+                        persisted: AtomicBool::new(false),
+                    });
+                    *self.inflight.lock() = Some(flight.clone());
+                    let _clear = ClearInFlight(&self.inflight);
+                    self.dispatch(&flight);
+                }
                 Err(RecvTimeoutError::Timeout) => {
                     if !self.stop_requested.load(Ordering::Relaxed) && last_replay.elapsed() >= tick
                     {
@@ -541,6 +625,7 @@ impl MicroLog {
             busy: AtomicU64::new(0),
             stop_requested: stop_requested.clone(),
             tick_ms: wal_retry_interval,
+            inflight: Mutex::new(None),
         });
 
         let mut sample_rate_by_level = Vec::new();
