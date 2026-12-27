@@ -17,12 +17,22 @@ across the workspace and the project is pre-1.0.
   (`tpt-log-go`) are unchanged.
 - Every crate has its own README, CHANGELOG, categories and keywords; `cli` and
   `agent` gained the metadata they were missing.
+- **Fewer dependencies**: `parking_lot`, `rand`, `hostname`, `base64` and `thiserror`
+  are gone from the workspace. Their uses are covered by small in-house code in
+  `tpt-microlog-core`, and the transport crate no longer pulls in the unused
+  `crossbeam-channel`. The WAL format is unchanged. Details are in the per-crate changelogs.
 
 ### Fixed
 
 - `tpt-microlog-transport` builds again: `tonic-build` is 0.13 (matching `tonic` 0.13),
   `sha2` is pinned to 0.10 (matching `hmac` 0.12), and `protoc` is bundled
   (`protoc-bin-vendored`) so building from source needs no system `protobuf-compiler`.
+- **OTLP and Loki delivery against real servers**: gRPC export uses the spec service
+  path and `LogRecord` field numbers, and `service.name` is the configured service.
+  Loki push sends string-valued structured metadata and nanosecond timestamps.
+- The WASM `stats()` typings in `index.d.ts` match the snake_case keys the binding returns.
+- Batch Jobs in the Kubernetes manifest and the Helm chart no longer retry exit code 1,
+  which re-ran jobs that had already succeeded.
 
 ### Added
 
@@ -71,8 +81,8 @@ across the workspace and the project is pre-1.0.
   (ELK, Loki/Grafana, OpenTelemetry Collector, Prometheus/Grafana).
 - Examples: a tested Cloudflare Worker, a Next.js App Router example, and an axum
   service with request-scoped trace context.
-- `templates/`: Python and Node.js batch-worker starters (exit codes 0/1/2, `shutdown()`
-  before exit) and a Kubernetes Job manifest.
+- `templates/`: Python, Node.js and Go batch-worker starters (exit codes 0/1/2, `shutdown()`
+  before exit), a Helm chart (`templates/helm/tpt-worker`) and a Kubernetes Job manifest.
 - `Config`/FFI: `tpt_log_create_from_toml`; Python options for sampling by
   level, durability, queue policy, presets and more.
 - CI: OS matrix, MSRV (1.89), Python/Go/WASM smoke tests, benchmark regression

@@ -9,7 +9,7 @@
 
 The animation replays the captured output of `examples/stacks/demo.py` with the console backend.
 
-`tpt-microlog` is an ultra-lightweight, embeddable logging and metrics engine written in pure Rust with bindings for **Python, JavaScript/WASM, Go, C/C++, and Rust**. It batches, compresses (zstd), and retries log delivery until your logs actually arrive — no sidecar collector, no heavy SDK.
+`tpt-microlog` is an ultra-lightweight, embeddable logging and metrics engine written in pure Rust with bindings for **Python, JavaScript/WASM, Go, C/C++, and Rust**. It batches, compresses (zstd), and retries log delivery until your logs actually arrive — no collector to run, no heavy SDK. For languages without a binding, an optional [`tpt-microlog-agent`](tpt-microlog-agent/) sidecar accepts logs over UDP, TCP, HTTP or a Unix socket.
 
 ```python
 from tpt_microlog import MicroLog
@@ -24,7 +24,7 @@ log.shutdown()  # flush + drain before exit
 
 | Problem | tpt-microlog |
 | --- | --- |
-| Heavy agents (5–10 % CPU, 100s of MB of deps) | Minimal dependency tree, audited by `cargo-deny` on every commit |
+| Heavy agents (5–10 % CPU, 100s of MB of deps) | Minimal dependency tree (small utilities such as the RNG, base64 and hostname lookup are in-house), audited by `cargo-deny` on every commit |
 | Logs silently dropped on network hiccups | Batching + zstd compression + exponential-backoff retry + disk write-ahead log (WAL) |
 | One SDK per language | One Rust core, identical API via Python / JS / Go / C / Rust |
 | Separate collector infrastructure (Fluent Bit, Vector) | Embeds directly in your process |
@@ -234,7 +234,7 @@ Remaining resource targets (validated by design and covered by tests, not yet tr
 | [`tpt-microlog-cli/`](tpt-microlog-cli/) | The `tpt-microlog` command line: `init`, `doctor`, `wal`, `tail`, `send-test` |
 | [`tpt-microlog-agent/`](tpt-microlog-agent/) | `tpt-microlog-agent`: a sidecar that accepts logs over UDP/TCP/HTTP/Unix socket for languages without a binding |
 | [`examples/`](examples/) | Runnable examples, [recipes](examples/recipes/) and [observability stacks](examples/stacks/) |
-| [`templates/`](templates/) | Starter projects: Python and Node.js batch workers, and a Kubernetes Job |
+| [`templates/`](templates/) | Starter projects: Python, Node.js and Go batch workers, a Helm chart and a Kubernetes Job |
 | [`docs/`](docs/) | [`tpt-log.toml` gallery](docs/toml-gallery.md) |
 | `.github/workflows/` | CI (OS matrix, MSRV, clippy, fmt, cargo-deny, Python/Go/WASM smoke tests, benchmark regression) and PyPI/npm publish pipelines |
 
