@@ -64,7 +64,20 @@ fn build_body(entries: &[LogEntry]) -> serde_json::Value {
                 format!("{} {}", e.message, pairs.join(" "))
             }
         };
-        let metadata = serde_json::Value::Object(e.metadata.clone());
+        // Loki structured metadata must be a map of strings; numbers and
+        // booleans are rejected with HTTP 400, so stringify every value.
+        let metadata = serde_json::Value::Object(
+            e.metadata
+                .iter()
+                .map(|(k, v)| {
+                    let s = match v {
+                        serde_json::Value::String(s) => s.clone(),
+                        other => other.to_string(),
+                    };
+                    (k.clone(), serde_json::Value::String(s))
+                })
+                .collect(),
+        );
         streams
             .entry(key)
             .or_default()
@@ -77,7 +90,11 @@ fn build_body(entries: &[LogEntry]) -> serde_json::Value {
             values.sort_by_key(|(ts, _, _)| *ts);
             let values: Vec<serde_json::Value> = values
                 .into_iter()
-                .map(|(ts, line, meta)| serde_json::json!([ts.to_string(), line, meta]))
+                // Loki timestamps are Unix nanoseconds as strings; entries carry milliseconds.
+                .map(|(ts, line, meta)| {
+                    let nanos = ts.saturating_mul(1_000_000);
+                    serde_json::json!([nanos.to_string(), line, meta])
+                })
                 .collect();
             serde_json::json!({
                 "stream": { "service": service, "level": level },
@@ -168,9 +185,10 @@ mod tests {
         assert_eq!(streams.len(), 3, "{body}");
         // (svc, ERROR) < (svc, INFO) < (svc2, INFO) in BTreeMap order.
         assert_eq!(streams[0]["stream"]["level"], "ERROR");
-        assert_eq!(streams[0]["values"][0][0], "1000");
+        // Entry timestamps are milliseconds; Loki receives nanoseconds.
+        assert_eq!(streams[0]["values"][0][0], "1000000000");
         assert_eq!(streams[0]["values"][0][1], "boom");
-        assert_eq!(streams[1]["values"][0][0], "2000");
+        assert_eq!(streams[1]["values"][0][0], "2000000000");
         assert_eq!(streams[2]["stream"]["service"], "svc2");
     }
 
@@ -185,5 +203,27 @@ mod tests {
         };
         let body = build_body(&[e]);
         assert_eq!(body["streams"][0]["stream"]["service"], "unknown");
+    }
+
+    #[test]
+    fn structured_metadata_values_are_strings() {
+        let mut metadata = serde_json::Map::new();
+        metadata.insert("status".into(), serde_json::json!(200));
+        metadata.insert("ratio".into(), serde_json::json!(6.0));
+        metadata.insert("ok".into(), serde_json::json!(true));
+        metadata.insert("route".into(), serde_json::json!("/api/items"));
+        let e = LogEntry {
+            timestamp: 7,
+            level: LogLevel::Info,
+            log_type: LogType::Log,
+            message: "x".into(),
+            metadata,
+        };
+        let body = build_body(&[e]);
+        let meta = &body["streams"][0]["values"][0][2];
+        assert_eq!(meta["status"], "200");
+        assert_eq!(meta["ratio"], "6.0");
+        assert_eq!(meta["ok"], "true");
+        assert_eq!(meta["route"], "/api/items");
     }
 }
