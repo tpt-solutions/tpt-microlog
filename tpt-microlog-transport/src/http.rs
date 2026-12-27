@@ -37,7 +37,10 @@ pub(crate) fn client_from_config(config: &Config) -> reqwest::blocking::Client {
                 }
             },
             Err(e) => {
-                tpt_microlog_core::diag::report("config", &format!("cannot read ca_cert {path}: {e}"));
+                tpt_microlog_core::diag::report(
+                    "config",
+                    &format!("cannot read ca_cert {path}: {e}"),
+                );
             }
         }
     }
