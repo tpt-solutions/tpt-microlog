@@ -23,7 +23,7 @@ Use the issue forms; they ask for what is needed to reproduce a problem.
 ## Writing a report that gets fixed quickly
 
 1. **Say which binding and version** (`pip show tpt-microlog`, `npm ls
-   tpt-microlog`, `cargo tree -i tpt-log-core`, `go list -m`), your OS, and the
+   tpt-microlog`, `cargo tree -i tpt-microlog-core`, `go list -m`), your OS, and the
    backend.
 2. **Give a minimal reproduction**: the smallest program or `tpt-log.toml` that
    shows it. `tpt-microlog doctor` output is very useful for delivery problems.
@@ -37,15 +37,6 @@ Use the issue forms; they ask for what is needed to reproduce a problem.
    entry metadata is reduced to key names. Skim it before attaching.
 5. **Redact secrets** (API keys, tokens, customer data) before pasting
    anything else.
-
-## Security issues
-
-Do **not** open a public issue for a vulnerability. See
-[`SECURITY.md`](SECURITY.md).
-
-## Conduct
-
-Be respectful; see [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
 
 ## Licensing
 

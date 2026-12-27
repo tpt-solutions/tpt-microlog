@@ -1,5 +1,1 @@
 blank_issues_enabled: false
-contact_links:
-  - name: Report a security vulnerability (private)
-    url: https://github.com/tpt-solutions/tpt-microlog/security/advisories/new
-    about: Please do not file vulnerabilities as public issues.
