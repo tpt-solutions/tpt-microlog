@@ -9,6 +9,13 @@ __pycache__/
 *.pyd
 .venv/
 
+# Node (examples install their own dependencies)
+node_modules/
+examples/**/package-lock.json
+
+# Standalone example crates build into their own target dir
+examples/**/target/
+
 # WASM build artifacts
 pkg/
 tpt-log-wasm/dist/
