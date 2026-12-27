@@ -17,6 +17,10 @@ use crate::gen::{
     ExportLogsServiceRequest, LogRecord, LogsServiceClient, ResourceLogs, ScopeLogs, SeverityNumber,
 };
 
+/// `service.name` used when the transport is built without a configured service
+/// (the OpenTelemetry default).
+const DEFAULT_SERVICE: &str = "unknown_service";
+
 /// OTLP logs gRPC transport.
 ///
 /// Owns a small dedicated tokio runtime. tonic's channel spawns a background
@@ -80,7 +84,7 @@ impl GrpcTransport {
             .map_err(|e| TransportError::Transient(format!("gRPC connect failed: {e}")))?;
         Ok(Self {
             channel,
-            service: endpoint.to_string(),
+            service: DEFAULT_SERVICE.to_string(),
             rt: Some(rt),
         })
     }
@@ -94,7 +98,7 @@ impl GrpcTransport {
             .map_err(|e| TransportError::Transient(format!("gRPC connect failed: {e}")))?;
         Ok(Self {
             channel,
-            service: endpoint.to_string(),
+            service: DEFAULT_SERVICE.to_string(),
             rt: Some(rt),
         })
     }
@@ -112,7 +116,7 @@ impl GrpcTransport {
         };
         Ok(Self {
             channel,
-            service: endpoint.to_string(),
+            service: DEFAULT_SERVICE.to_string(),
             rt: Some(rt),
         })
     }
@@ -123,7 +127,11 @@ impl GrpcTransport {
             .grpc_endpoint
             .clone()
             .ok_or_else(|| TransportError::Config("gRPC backend needs `grpc_endpoint`".into()))?;
-        Self::lazy(&endpoint)
+        let mut transport = Self::lazy(&endpoint)?;
+        if let Some(service) = config.service.as_deref().filter(|s| !s.is_empty()) {
+            transport.service = service.to_string();
+        }
+        Ok(transport)
     }
 }
 
@@ -241,5 +249,35 @@ impl Transport for GrpcTransport {
 
     fn name(&self) -> &str {
         "grpc"
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// `service.name` must carry the configured service, not the endpoint URL.
+    #[test]
+    fn configured_service_becomes_service_name() {
+        let cfg = Config {
+            backend: "grpc".into(),
+            grpc_endpoint: Some("127.0.0.1:4317".into()),
+            service: Some("checkout".into()),
+            ..Config::default()
+        };
+        let t = GrpcTransport::from_config(&cfg).expect("lazy build needs no collector");
+        assert_eq!(t.service, "checkout");
+
+        let req = build_request(&t.service, &[]);
+        let attrs = &req.resource_logs[0].resource.as_ref().unwrap().attributes;
+        assert!(attrs
+            .iter()
+            .any(|a| a.key == "service.name" && format!("{:?}", a.value).contains("checkout")));
+    }
+
+    #[test]
+    fn direct_constructors_default_to_unknown_service() {
+        let t = GrpcTransport::lazy("127.0.0.1:4317").unwrap();
+        assert_eq!(t.service, "unknown_service");
     }
 }

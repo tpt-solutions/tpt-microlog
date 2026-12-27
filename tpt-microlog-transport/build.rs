@@ -10,6 +10,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "proto/opentelemetry/proto/common/v1/common.proto",
         "proto/opentelemetry/proto/resource/v1/resource.proto",
         "proto/opentelemetry/proto/logs/v1/logs.proto",
+        "proto/opentelemetry/proto/collector/logs/v1/logs_service.proto",
     ];
     tonic_build::configure()
         .build_server(true)

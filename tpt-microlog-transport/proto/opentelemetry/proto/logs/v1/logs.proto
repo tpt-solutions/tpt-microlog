@@ -5,18 +5,8 @@ package opentelemetry.proto.logs.v1;
 import "opentelemetry/proto/common/v1/common.proto";
 import "opentelemetry/proto/resource/v1/resource.proto";
 
-// Service for exporting OTLP logs.
-service LogsService {
-  rpc Export(ExportLogsServiceRequest) returns (ExportLogsServiceResponse) {}
-}
-
-message ExportLogsServiceRequest {
-  repeated ResourceLogs resource_logs = 1;
-}
-
-message ExportLogsServiceResponse {
-  // Partial failures are ignored by the microscopic client.
-}
+// The export service (`LogsService`) lives in
+// opentelemetry/proto/collector/logs/v1/logs_service.proto, as in the OTLP spec.
 
 message ResourceLogs {
   opentelemetry.proto.resource.v1.Resource resource = 1;
@@ -30,16 +20,18 @@ message ScopeLogs {
 
 // Log record as defined by the OpenTelemetry Logs Data Model.
 message LogRecord {
+  // Field numbers follow the OTLP specification; the collector decodes by
+  // number, so these must not drift.
   fixed64 time_unix_nano = 1;
-  int32 observed_time_unix_nano = 2;
-  SeverityNumber severity_number = 3;
-  string severity_text = 4;
+  SeverityNumber severity_number = 2;
+  string severity_text = 3;
   opentelemetry.proto.common.v1.AnyValue body = 5;
   repeated opentelemetry.proto.common.v1.KeyValue attributes = 6;
   uint32 dropped_attributes_count = 7;
   fixed32 flags = 8;
   bytes trace_id = 9;
   bytes span_id = 10;
+  fixed64 observed_time_unix_nano = 11;
 }
 
 enum SeverityNumber {

@@ -19,6 +19,23 @@ and this crate adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.h
   unless `PROTOC` is set, so no system protobuf compiler is needed.
 - `sha2` is pinned to 0.10 to match `hmac` 0.12. With `sha2` 0.11 the SigV4 signer
   did not compile (`digest` version mismatch).
+- `hmac` is pinned to 0.12 (locked at 0.12.1). A dependency bump to 0.13 had left the
+  crate unable to compile, because the SigV4 signer uses the 0.12 API.
+- **gRPC export was rejected by every OpenTelemetry Collector.** The vendored protos put
+  `LogsService` under the data-model package, so the client called
+  `/opentelemetry.proto.logs.v1.LogsService/Export` instead of the spec path
+  `/opentelemetry.proto.collector.logs.v1.LogsService/Export`. The service now lives in
+  `proto/opentelemetry/proto/collector/logs/v1/logs_service.proto`. The fake collector in
+  the tests shared the wrong path, so the tests passed; a test now pins the spec name.
+- **gRPC `LogRecord` field numbers** did not match the spec (severity was 3 and 4, the
+  observed time was an `int32` at 2). The collector rejected the batches with
+  `wrong wireType ... for field SeverityText`. Numbers now follow the spec, and a
+  wire-level test pins them.
+- **gRPC `service.name`** was set to the endpoint URL instead of the configured
+  `service`. It now uses the configured service, and `unknown_service` when none is set.
+- **Loki push was rejected with HTTP 400.** Structured metadata must be a map of strings,
+  and numeric values were sent as numbers. Timestamps were sent as milliseconds, but Loki
+  expects nanoseconds.
 
 ### Changed — Phase 10 adapter correctness
 

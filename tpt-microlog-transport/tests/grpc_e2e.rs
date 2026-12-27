@@ -4,9 +4,11 @@ use std::net::TcpListener;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
+use tonic::server::NamedService;
 use tpt_microlog_core::{Config, MicroLog};
-use tpt_microlog_transport::gen::opentelemetry::proto::logs::v1::ExportLogsServiceResponse;
-use tpt_microlog_transport::gen::{ExportLogsServiceRequest, LogsService, LogsServiceServer};
+use tpt_microlog_transport::gen::{
+    ExportLogsServiceRequest, ExportLogsServiceResponse, LogsService, LogsServiceServer,
+};
 use tpt_microlog_transport::{build_transport, GrpcTransport};
 
 #[derive(Clone, Default)]
@@ -138,6 +140,18 @@ fn logger_starts_before_the_collector_and_delivers_after_it_appears() {
             .any(|b| b.contains("while the collector was down"))
     });
     log.shutdown();
+}
+
+/// The gRPC path is what a real OpenTelemetry Collector routes on; a wrong
+/// package here fails every export with "unknown service". Both client and
+/// test server are generated from the same protos, so this pins the name
+/// against the OTLP spec rather than against our own code.
+#[test]
+fn service_name_matches_the_otlp_collector_service() {
+    assert_eq!(
+        <LogsServiceServer<Collector> as NamedService>::NAME,
+        "opentelemetry.proto.collector.logs.v1.LogsService"
+    );
 }
 
 #[test]
