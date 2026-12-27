@@ -20,6 +20,7 @@ pub mod microlog;
 pub mod queue;
 pub mod redact;
 pub mod retry;
+mod sync;
 pub mod trace;
 pub mod transport;
 pub mod wal;

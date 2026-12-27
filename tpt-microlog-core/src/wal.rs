@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use base64::engine::general_purpose::STANDARD as B64;
 use base64::Engine as _;
-use parking_lot::Mutex;
+use crate::sync::Mutex;
 
 use crate::CompressedBatch;
 

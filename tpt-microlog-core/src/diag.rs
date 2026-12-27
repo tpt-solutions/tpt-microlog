@@ -9,7 +9,7 @@
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use parking_lot::{Mutex, RwLock};
+use crate::sync::{Mutex, RwLock};
 
 /// Callback signature: `(kind, message)`. `kind` is a short stable tag such
 /// as `"delivery"`, `"wal"`, `"worker"`, `"config"`.

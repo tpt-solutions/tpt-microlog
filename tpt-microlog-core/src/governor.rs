@@ -9,7 +9,7 @@
 
 use std::collections::{HashMap, VecDeque};
 
-use parking_lot::Mutex;
+use crate::sync::Mutex;
 
 use crate::{LogEntry, LogLevel};
 

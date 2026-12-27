@@ -3,7 +3,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use crossbeam_channel::{Receiver, RecvTimeoutError, Sender};
-use parking_lot::Mutex;
+use crate::sync::Mutex;
 use serde_json::{Map, Value};
 
 use crate::batch::{Batch, CompressedBatch};
