@@ -50,16 +50,20 @@ fn new_request_id() -> String {
     TraceContext::new_root().span_id[..12].to_string()
 }
 
+/// Owned copy of a header value. A helper function rather than a closure over
+/// `&Request`: a live reference to the request (whose body is not `Sync`) held
+/// across an `.await` would make the middleware future non-`Send`.
+fn header_value(req: &Request, name: &str) -> Option<String> {
+    req.headers()
+        .get(name)
+        .and_then(|v| v.to_str().ok())
+        .map(str::to_string)
+}
+
 pub async fn access_log(State(state): State<AppState>, mut req: Request, next: Next) -> Response {
     let started = Instant::now();
-    let header = |name: &str| {
-        req.headers()
-            .get(name)
-            .and_then(|v| v.to_str().ok())
-            .map(str::to_string)
-    };
-    let request_id = header("x-request-id").unwrap_or_else(new_request_id);
-    let parent = header("traceparent").and_then(|h| TraceContext::parse_traceparent(&h));
+    let request_id = header_value(&req, "x-request-id").unwrap_or_else(new_request_id);
+    let parent = header_value(&req, "traceparent").and_then(|h| TraceContext::parse_traceparent(&h));
     let trace = parent
         .as_ref()
         .map_or_else(TraceContext::new_root, TraceContext::child);
@@ -136,9 +140,11 @@ async fn boom(
 
 pub fn app(log: Arc<MicroLog>) -> Router {
     let state = AppState { log };
+    // Provide the state first: a `from_fn_with_state` layer needs a `Router<()>`
+    // whose handlers are already bound to `AppState`.
     Router::new()
         .route("/hello/{name}", get(hello))
         .route("/boom", get(boom))
-        .layer(middleware::from_fn_with_state(state.clone(), access_log))
-        .with_state(state)
+        .with_state(state.clone())
+        .layer(middleware::from_fn_with_state(state, access_log))
 }
