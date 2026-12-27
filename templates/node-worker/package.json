@@ -1,0 +1,16 @@
+{
+  "name": "my-worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "tpt-microlog": "^0.1.0"
+  }
+}

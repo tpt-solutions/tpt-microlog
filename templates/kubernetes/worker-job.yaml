@@ -1,0 +1,83 @@
+# Kubernetes batch Job for the tpt-microlog worker templates
+# (templates/python-worker or templates/node-worker).
+#
+# 1. Create the API key Secret outside this file, so it is never committed:
+#      kubectl create secret generic my-worker-secrets \
+#        --from-literal=TPT_LOG_API_KEY='<your key>'
+# 2. Set the image below to the one you built, then apply:
+#      kubectl apply -f worker-job.yaml
+#
+# The job list is mounted from the jobs.txt key: the worker reads it from stdin.
+# Exit codes: 0 = all jobs succeeded, 1 = some failed, 2 = crashed. backoffLimit
+# retries only crashes; a failed job is already logged and is not retried.
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: my-worker-config
+data:
+  TPT_LOG_SERVICE: my-worker
+  TPT_LOG_BACKEND: datadog            # or custom, elasticsearch, cloudwatch, ...
+  TPT_LOG_DATADOG_SITE: datadoghq.eu  # only for backend datadog
+  TPT_LOG_MIN_LEVEL: INFO
+  TPT_LOG_WAL_ENABLED: "false"        # the pod is short-lived: nothing survives a restart
+  TPT_LOG_SHUTDOWN_TIMEOUT_MS: "5000"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: my-worker-jobs
+data:
+  jobs.txt: |
+    invoice-1
+    invoice-2
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: my-worker
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        app: my-worker
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: worker
+          image: registry.example.com/my-worker:0.1.0   # replace with your image
+          # Python image (templates/python-worker):
+          command: ["sh", "-c", "python -m app < /jobs/jobs.txt"]
+          # Node image (templates/node-worker), use this instead:
+          # command: ["sh", "-c", "node src/index.mjs < /jobs/jobs.txt"]
+          envFrom:
+            - configMapRef:
+                name: my-worker-config
+            - secretRef:
+                name: my-worker-secrets
+                optional: true
+          volumeMounts:
+            - name: jobs
+              mountPath: /jobs
+              readOnly: true
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            readOnlyRootFilesystem: false   # tpt-microlog may write its WAL under /tmp
+      volumes:
+        - name: jobs
+          configMap:
+            name: my-worker-jobs
