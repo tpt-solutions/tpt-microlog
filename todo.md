@@ -192,7 +192,7 @@
 - [x] `examples/frameworks/`: FastAPI, Flask, Django, Express, Next.js, Gin, net/http, Axum, AWS Lambda, Cloudflare Worker, CLI tool (all tested locally; Cloudflare Worker also run under `wrangler dev`, Next.js also run under `next start`)
 - [x] `examples/recipes/`: request-id correlation, PII redaction, sampling noisy DEBUG, offline-first WAL demo, migration from `logging`
 - [x] Recipes: migration from winston and zap (winston 1/1 and zap 2/2 tests pass; listed in `examples/recipes/README.md`)
-- [ ] Starter templates per language (cookiecutter/degit), GitHub template repo, `.env.example`, Dockerfile + K8s ConfigMap/Helm snippets (Python and Node worker templates, `.env.example`, Dockerfiles and a K8s Job are in `templates/`; tests pass; both images built and run with local packages passed in via `--build-arg`, clean batch exit 0, failing job exit 1; no Helm chart, Go template or GitHub template repo exists yet)
+- [ ] Starter templates per language (cookiecutter/degit), GitHub template repo, `.env.example`, Dockerfile + K8s ConfigMap/Helm snippets (Python and Node worker templates, `.env.example`, Dockerfiles and a K8s Job are in `templates/`; tests pass; both images built and run with local packages passed in via `--build-arg`, clean batch exit 0, failing job exit 1; Helm chart `templates/helm/tpt-worker/` and Go template `templates/go-worker/` added and tested locally; still no GitHub template repo)
 - [x] `tpt-log.toml` gallery in `docs/` (parsed and validated by a test)
 
 ### Distribution & docs
