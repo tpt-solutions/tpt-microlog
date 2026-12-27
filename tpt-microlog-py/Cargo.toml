@@ -1,0 +1,28 @@
+[package]
+name = "tpt-microlog-py"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "Python wrapper for tpt-microlog (PyO3)."
+readme = "README.md"
+homepage = "https://github.com/tpt-solutions/tpt-microlog/tree/master/tpt-microlog-py"
+documentation = "https://docs.rs/tpt-microlog-py"
+keywords = ["logging", "telemetry", "python", "pyo3", "datadog"]
+categories = ["api-bindings", "development-tools::debugging", "external-ffi-bindings", "development-tools"]
+
+[lib]
+name = "tpt_microlog_py"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+tpt-microlog-core = { path = "../tpt-microlog-core", version = "0.1.0" }
+tpt-microlog-transport = { path = "../tpt-microlog-transport", version = "0.1.0" }
+pyo3 = { workspace = true, optional = true }
+serde_json = { workspace = true }
+
+[features]
+default = ["pyo3"]
+pyo3 = ["dep:pyo3"]

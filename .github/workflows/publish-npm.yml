@@ -20,7 +20,7 @@ jobs:
           targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
       - name: Build release WASM
-        run: cargo build --release -p tpt-log-wasm --target wasm32-unknown-unknown
+        run: cargo build --release -p tpt-microlog-wasm --target wasm32-unknown-unknown
       - name: "Size budget (spec: < 3 MB)"
         run: |
           size=$(stat -c %s target/wasm32-unknown-unknown/release/tpt_log_wasm.wasm)
@@ -45,14 +45,14 @@ jobs:
       # glue first and run wasm-opt on the resulting `_bg.wasm`.
       - name: Generate JS glue, then optimize
         run: |
-          mkdir -p tpt-log-wasm/dist
-          wasm-bindgen --target web --out-dir tpt-log-wasm/dist \
+          mkdir -p tpt-microlog-wasm/dist
+          wasm-bindgen --target web --out-dir tpt-microlog-wasm/dist \
             target/wasm32-unknown-unknown/release/tpt_log_wasm.wasm
-          before=$(stat -c %s tpt-log-wasm/dist/tpt_log_wasm_bg.wasm)
+          before=$(stat -c %s tpt-microlog-wasm/dist/tpt_log_wasm_bg.wasm)
           wasm-opt -Oz --enable-bulk-memory --enable-nontrapping-float-to-int \
-            -o tpt-log-wasm/dist/optimized_bg.wasm tpt-log-wasm/dist/tpt_log_wasm_bg.wasm
-          mv tpt-log-wasm/dist/optimized_bg.wasm tpt-log-wasm/dist/tpt_log_wasm_bg.wasm
-          after=$(stat -c %s tpt-log-wasm/dist/tpt_log_wasm_bg.wasm)
+            -o tpt-microlog-wasm/dist/optimized_bg.wasm tpt-microlog-wasm/dist/tpt_log_wasm_bg.wasm
+          mv tpt-microlog-wasm/dist/optimized_bg.wasm tpt-microlog-wasm/dist/tpt_log_wasm_bg.wasm
+          after=$(stat -c %s tpt-microlog-wasm/dist/tpt_log_wasm_bg.wasm)
           echo "wasm-opt: $before -> $after bytes"
           [ "$after" -le "$before" ] || { echo "wasm-opt grew the binary"; exit 1; }
       - uses: actions/setup-node@v7
@@ -64,13 +64,13 @@ jobs:
             target/wasm32-unknown-unknown/release/tpt_log_wasm.wasm
           wasm-opt -Oz --enable-bulk-memory --enable-nontrapping-float-to-int \
             -o wasm-node/tpt_log_wasm_bg.wasm wasm-node/tpt_log_wasm_bg.wasm
-          node tpt-log-wasm/tests/smoke.mjs wasm-node/tpt_log_wasm.js
-      # tpt-log-wasm/README.md and CHANGELOG.md are committed per-crate docs and
+          node tpt-microlog-wasm/tests/smoke.mjs wasm-node/tpt_log_wasm.js
+      # tpt-microlog-wasm/README.md and CHANGELOG.md are committed per-crate docs and
       # are published as-is; do not overwrite them with the workspace overview.
       - uses: actions/upload-artifact@v4
         with:
           name: npm-package
-          path: tpt-log-wasm
+          path: tpt-microlog-wasm
 
   publish:
     name: Publish to npm

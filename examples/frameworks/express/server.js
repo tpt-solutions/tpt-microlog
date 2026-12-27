@@ -2,7 +2,7 @@
 //
 //   npm install && LOG_ENDPOINT=https://logs.example.com/v1 npm start
 //
-// Build the package first (see ../../../tpt-log-wasm/README.md) so that
+// Build the package first (see ../../../tpt-microlog-wasm/README.md) so that
 // `tpt-microlog/dist/` exists.
 
 import { readFileSync } from 'node:fs';

@@ -2,7 +2,7 @@
 //! W3C trace correlation.
 //!
 //! Async tasks migrate between threads, so the thread-local span of
-//! `tpt_log_core::trace::start_span` is the wrong tool here. The middleware
+//! `tpt_microlog_core::trace::start_span` is the wrong tool here. The middleware
 //! instead builds a [`TraceContext`] per request, stores it in the request
 //! extensions, and handlers log through [`RequestCtx::log`], which stamps
 //! `request_id`, `trace_id` and `span_id` explicitly.
@@ -17,8 +17,8 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use axum::{Extension, Json, Router};
 use serde_json::{json, Value};
-use tpt_log_core::trace::TraceContext;
-use tpt_log_core::{LogLevel, MicroLog};
+use tpt_microlog_core::trace::TraceContext;
+use tpt_microlog_core::{LogLevel, MicroLog};
 
 #[derive(Clone)]
 pub struct AppState {

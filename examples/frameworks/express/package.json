@@ -8,6 +8,6 @@
   },
   "dependencies": {
     "express": "^4.21.0",
-    "tpt-microlog": "file:../../../tpt-log-wasm"
+    "tpt-microlog": "file:../../../tpt-microlog-wasm"
   }
 }

@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/tpt-solutions/tpt-microlog/master/tpt-log-core/tpt-log.schema.json
+#:schema https://raw.githubusercontent.com/tpt-solutions/tpt-microlog/master/tpt-microlog-core/tpt-log.schema.json
 preset = "grafana-loki"        # backend = "loki", endpoint = http://localhost:3100
 service = "demo-app"
 batch_size = 20

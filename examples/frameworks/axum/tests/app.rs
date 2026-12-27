@@ -3,10 +3,10 @@ use std::sync::Arc;
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use tower::ServiceExt;
-use tpt_log_core::{Config, LogLevel, LogType, MicroLog};
+use tpt_microlog_core::{Config, LogLevel, LogType, MicroLog};
 use tpt_microlog_axum_example::app;
 
-fn logger() -> (Arc<MicroLog>, Arc<tpt_log_core::transport::SpyTransport>) {
+fn logger() -> (Arc<MicroLog>, Arc<tpt_microlog_core::transport::SpyTransport>) {
     let (log, spy) = MicroLog::with_spy(Config {
         wal_enabled: false,
         batch_size: 1,

@@ -1,0 +1,27 @@
+[package]
+name = "tpt-microlog-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "tpt-microlog command line: init, doctor, WAL inspection/replay, tail, send-test."
+publish = false
+readme = "README.md"
+homepage = "https://github.com/tpt-solutions/tpt-microlog/tree/master/tpt-microlog-cli"
+documentation = "https://docs.rs/tpt-microlog-cli"
+keywords = ["logging", "telemetry", "cli", "wal", "diagnostics"]
+categories = ["command-line-utilities", "development-tools::debugging", "filesystem"]
+
+[[bin]]
+name = "tpt-microlog"
+path = "src/main.rs"
+
+[dependencies]
+tpt-microlog-core = { path = "../tpt-microlog-core", version = "0.1.0" }
+tpt-microlog-transport = { path = "../tpt-microlog-transport", version = "0.1.0" }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+tempfile = "3"

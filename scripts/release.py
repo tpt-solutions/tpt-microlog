@@ -12,12 +12,12 @@ is what triggers `.github/workflows/release.yml`.
 
 Version locations kept in sync:
   * Cargo.toml                       [workspace.package] version
-  * tpt-log-*/Cargo.toml             `version = "X"` on tpt-log-core/-transport path deps
-  * tpt-log-wasm/package.json        "version"
-  * tpt-log-py/python/tpt_microlog/__init__.py   __version__
+  * tpt-microlog-*/Cargo.toml             `version = "X"` on tpt-microlog-core/-transport path deps
+  * tpt-microlog-wasm/package.json        "version"
+  * tpt-microlog-py/python/tpt_microlog/__init__.py   __version__
   * tpt-log-go/README.md             the `-version vX` fetch example
   * Cargo.lock                       refreshed with `cargo update --workspace --offline`
-Changelogs (CHANGELOG.md and tpt-log-*/CHANGELOG.md): the `## [Unreleased]`
+Changelogs (CHANGELOG.md and tpt-microlog-*/CHANGELOG.md): the `## [Unreleased]`
 section becomes `## [X] - <date>` and a fresh empty Unreleased is left on top.
 """
 
@@ -61,18 +61,18 @@ def write(path: Path, text: str, nl: str) -> None:
 
 
 def crate_manifests(root: Path) -> list[Path]:
-    return sorted(p for p in root.glob("tpt-log-*/Cargo.toml"))
+    return sorted(p for p in root.glob("tpt-microlog-*/Cargo.toml"))
 
 
 def changelogs(root: Path) -> list[Path]:
-    found = [root / "CHANGELOG.md"] + sorted(root.glob("tpt-log-*/CHANGELOG.md"))
+    found = [root / "CHANGELOG.md"] + sorted(root.glob("tpt-microlog-*/CHANGELOG.md"))
     return [p for p in found if p.exists()]
 
 
 # ----------------------------------------------------------------- versions
 WORKSPACE_VERSION = re.compile(r'(?ms)(\[workspace\.package\].*?^version\s*=\s*")([^"]+)(")')
 PATH_DEP = re.compile(
-    r'(?m)^(\s*tpt-log-(?:core|transport)\s*=\s*\{[^}\n]*?\bpath\s*=\s*"[^"]+"[^}\n]*?\bversion\s*=\s*")([^"]+)(")'
+    r'(?m)^(\s*tpt-microlog-(?:core|transport)\s*=\s*\{[^}\n]*?\bpath\s*=\s*"[^"]+"[^}\n]*?\bversion\s*=\s*")([^"]+)(")'
 )
 PY_VERSION = re.compile(r'(?m)^(__version__\s*=\s*")([^"]+)(")')
 GO_FETCH = re.compile(r"(fetchlib@[^\s]+ -version v)(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)")
@@ -90,14 +90,14 @@ def current_versions(root: Path) -> dict[str, list[str]]:
         deps = [d.group(2) for d in PATH_DEP.finditer(read(manifest)[0])]
         if deps:
             found[f"{manifest.relative_to(root).as_posix()} (path deps)"] = deps
-    pkg = root / "tpt-log-wasm" / "package.json"
+    pkg = root / "tpt-microlog-wasm" / "package.json"
     if pkg.exists():
-        found["tpt-log-wasm/package.json"] = [json.loads(read(pkg)[0])["version"]]
-    init = root / "tpt-log-py" / "python" / "tpt_microlog" / "__init__.py"
+        found["tpt-microlog-wasm/package.json"] = [json.loads(read(pkg)[0])["version"]]
+    init = root / "tpt-microlog-py" / "python" / "tpt_microlog" / "__init__.py"
     if init.exists():
         m = PY_VERSION.search(read(init)[0])
         if m:
-            found["tpt-log-py __init__.py"] = [m.group(2)]
+            found["tpt-microlog-py __init__.py"] = [m.group(2)]
     return found
 
 
@@ -168,14 +168,14 @@ def bump(root: Path, new: str, date: str, dry_run: bool, update_lock: bool, allo
         if n:
             stage(manifest, new_text, nl, f"{n} path dependency version(s)")
 
-    pkg = root / "tpt-log-wasm" / "package.json"
+    pkg = root / "tpt-microlog-wasm" / "package.json"
     if pkg.exists():
         text, nl = read(pkg)
         new_text, n = re.subn(r'(?m)^(\s*"version"\s*:\s*")[^"]+(")', lambda m: f"{m.group(1)}{new}{m.group(2)}", text, count=1)
         if n:
             stage(pkg, new_text, nl, f'"version" -> {new}')
 
-    init = root / "tpt-log-py" / "python" / "tpt_microlog" / "__init__.py"
+    init = root / "tpt-microlog-py" / "python" / "tpt_microlog" / "__init__.py"
     if init.exists():
         text, nl = read(init)
         new_text, n = sub_versions(text, PY_VERSION, new)
@@ -243,7 +243,7 @@ def main(argv: list[str]) -> int:
         v = args.version
         print(
             f"\nNext (review, then run yourself; this script never commits, tags or publishes):\n"
-            f"  git diff\n  cargo test --workspace --exclude tpt-log-py\n"
+            f"  git diff\n  cargo test --workspace --exclude tpt-microlog-py\n"
             f"  git commit -am \"release: v{v}\"\n  git tag v{v}\n"
             f"  git tag tpt-log-go/v{v}   # the Go module lives in a subdirectory, so it needs its own tag\n"
             f"  git push origin master v{v} tpt-log-go/v{v}   # v{v} triggers release.yml"

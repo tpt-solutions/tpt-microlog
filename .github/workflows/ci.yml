@@ -37,11 +37,11 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Build workspace
-        run: cargo build --workspace --exclude tpt-log-py
+        run: cargo build --workspace --exclude tpt-microlog-py
       - name: Run tests
-        run: cargo test --workspace --exclude tpt-log-py
+        run: cargo test --workspace --exclude tpt-microlog-py
       - name: Run core tests with the tracing / log integrations
-        run: cargo test -p tpt-log-core --all-features
+        run: cargo test -p tpt-microlog-core --all-features
 
   cross-windows-gnu:
     name: cross-build (x86_64-pc-windows-gnu)
@@ -56,7 +56,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Cross-build (artifacts the Go binding links against)
         run: >
-          cargo build --workspace --exclude tpt-log-py --exclude tpt-log-wasm
+          cargo build --workspace --exclude tpt-microlog-py --exclude tpt-microlog-wasm
           --target x86_64-pc-windows-gnu
 
   msrv:
@@ -68,8 +68,8 @@ jobs:
       # (1.89 is when `File::try_lock`, used by the WAL, was stabilized).
       - uses: dtolnay/rust-toolchain@1.89
       - uses: Swatinem/rust-cache@v2
-      - run: cargo check --workspace --exclude tpt-log-py --exclude tpt-log-wasm --locked
-      - run: cargo check -p tpt-log-core --all-features --locked
+      - run: cargo check --workspace --exclude tpt-microlog-py --exclude tpt-microlog-wasm --locked
+      - run: cargo check -p tpt-microlog-core --all-features --locked
 
   clippy:
     name: cargo clippy
@@ -80,8 +80,8 @@ jobs:
         with:
           components: clippy
       - uses: Swatinem/rust-cache@v2
-      - run: cargo clippy --workspace --exclude tpt-log-py --all-targets -- -D warnings
-      - run: cargo clippy -p tpt-log-core --all-targets --all-features -- -D warnings
+      - run: cargo clippy --workspace --exclude tpt-microlog-py --all-targets -- -D warnings
+      - run: cargo clippy -p tpt-microlog-core --all-targets --all-features -- -D warnings
 
   fmt:
     name: cargo fmt
@@ -151,11 +151,11 @@ jobs:
         shell: bash
         run: |
           python -m pip install --upgrade pip maturin pytest
-          maturin build --release --manifest-path tpt-log-py/Cargo.toml --out dist
+          maturin build --release --manifest-path tpt-microlog-py/Cargo.toml --out dist
           python -m pip install --no-index --find-links dist tpt-microlog
       - name: pytest
         shell: bash
-        working-directory: tpt-log-py
+        working-directory: tpt-microlog-py
         run: python -m pytest tests -q
       - name: Recipes (each asserts its own result)
         shell: bash
@@ -175,9 +175,9 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: tpt-log-go/go.mod
-      - run: cargo build --release -p tpt-log-ffi
+      - run: cargo build --release -p tpt-microlog-ffi
       - name: The vendored C header matches the FFI crate's
-        run: diff tpt-log-ffi/include/tpt_microlog.h tpt-log-go/tpt_microlog.h
+        run: diff tpt-microlog-ffi/include/tpt_microlog.h tpt-log-go/tpt_microlog.h
       - name: Place the static library where the module looks for it
         run: |
           mkdir -p tpt-log-go/lib/linux_amd64
@@ -204,7 +204,7 @@ jobs:
         run: |
           v=$(grep -A1 '^name = "wasm-bindgen"$' Cargo.lock | sed -n 's/^version = "\(.*\)"$/\1/p')
           echo "version=$v" >> "$GITHUB_OUTPUT"
-      - run: cargo build -p tpt-log-wasm --target wasm32-unknown-unknown
+      - run: cargo build -p tpt-microlog-wasm --target wasm32-unknown-unknown
       - uses: jetli/wasm-bindgen-action@v0.2.0
         with:
           version: ${{ steps.wb.outputs.version }}
@@ -215,12 +215,12 @@ jobs:
         run: |
           wasm-bindgen --no-typescript --target nodejs --out-dir wasm-node \
             target/wasm32-unknown-unknown/debug/tpt_log_wasm.wasm
-          node tpt-log-wasm/tests/smoke.mjs wasm-node/tpt_log_wasm.js
+          node tpt-microlog-wasm/tests/smoke.mjs wasm-node/tpt_log_wasm.js
       - name: Web-target glue + pino bridge (against the real pino package)
         run: |
-          wasm-bindgen --no-typescript --target web --out-dir tpt-log-wasm/dist \
+          wasm-bindgen --no-typescript --target web --out-dir tpt-microlog-wasm/dist \
             target/wasm32-unknown-unknown/debug/tpt_log_wasm.wasm
-          cd tpt-log-wasm
+          cd tpt-microlog-wasm
           npm install --no-save --no-package-lock pino@9
           node tests/pino.mjs
           node tests/extras.mjs
@@ -251,15 +251,15 @@ jobs:
           RUSTFLAGS: ""
         run: |
           # The base commit may predate the benchmark: run head's copy of it.
-          mkdir -p base/tpt-log-core/examples
-          cp head/tpt-log-core/examples/ci_bench.rs base/tpt-log-core/examples/ci_bench.rs
-          (cd base && cargo build --release -q -p tpt-log-core --example ci_bench)
-          (cd head && cargo build --release -q -p tpt-log-core --example ci_bench)
+          mkdir -p base/tpt-microlog-core/examples
+          cp head/tpt-microlog-core/examples/ci_bench.rs base/tpt-microlog-core/examples/ci_bench.rs
+          (cd base && cargo build --release -q -p tpt-microlog-core --example ci_bench)
+          (cd head && cargo build --release -q -p tpt-microlog-core --example ci_bench)
           # Interleave runs to damp noisy-neighbour effects; keep the best.
           best_base=0; best_head=0
           for i in 1 2 3; do
-            b=$(cd base && cargo run --release -q -p tpt-log-core --example ci_bench | sed 's/entries_per_sec=//')
-            h=$(cd head && cargo run --release -q -p tpt-log-core --example ci_bench | sed 's/entries_per_sec=//')
+            b=$(cd base && cargo run --release -q -p tpt-microlog-core --example ci_bench | sed 's/entries_per_sec=//')
+            h=$(cd head && cargo run --release -q -p tpt-microlog-core --example ci_bench | sed 's/entries_per_sec=//')
             echo "round $i: base=$b head=$h"
             [ "$b" -gt "$best_base" ] && best_base=$b
             [ "$h" -gt "$best_head" ] && best_head=$h

@@ -2,7 +2,7 @@
  * tpt_microlog.h — C ABI for tpt-microlog (The Microscopic Telemetry & Log Router).
  *
  * Build the native library first:
- *     cargo build --release -p tpt-log-ffi
+ *     cargo build --release -p tpt-microlog-ffi
  * The static library lands in target/release/libtpt_log_ffi.a and the shared
  * library in target/release/<dll|so|dylib> per platform.
  *

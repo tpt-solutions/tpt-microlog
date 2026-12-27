@@ -4,15 +4,15 @@
 // this file follows the documented module-import conventions of Wrangler.
 //
 // Build the package first (from the repository root):
-//   cargo build --release -p tpt-log-wasm --target wasm32-unknown-unknown
-//   wasm-bindgen --target web --out-dir tpt-log-wasm/dist \
+//   cargo build --release -p tpt-microlog-wasm --target wasm32-unknown-unknown
+//   wasm-bindgen --target web --out-dir tpt-microlog-wasm/dist \
 //     target/wasm32-unknown-unknown/release/tpt_log_wasm.wasm
 //
 // Workers import `.wasm` files as pre-compiled `WebAssembly.Module`s, so the
 // module is initialised synchronously, once per isolate.
 
-import { initSync, MicroLog } from '../../../../tpt-log-wasm/dist/tpt_log_wasm.js';
-import wasmModule from '../../../../tpt-log-wasm/dist/tpt_log_wasm_bg.wasm';
+import { initSync, MicroLog } from '../../../../tpt-microlog-wasm/dist/tpt_log_wasm.js';
+import wasmModule from '../../../../tpt-microlog-wasm/dist/tpt_log_wasm_bg.wasm';
 
 initSync({ module: wasmModule });
 

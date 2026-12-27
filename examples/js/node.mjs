@@ -3,8 +3,8 @@
  *
  * Build the WASM module and generate the JS glue first:
  *
- *   cargo build --release -p tpt-log-wasm --target wasm32-unknown-unknown
- *   wasm-bindgen --target web --out-dir tpt-log-wasm/dist \
+ *   cargo build --release -p tpt-microlog-wasm --target wasm32-unknown-unknown
+ *   wasm-bindgen --target web --out-dir tpt-microlog-wasm/dist \
  *     target/wasm32-unknown-unknown/release/tpt_log_wasm.wasm
  *
  * Run:
@@ -16,10 +16,10 @@ import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-import init, { MicroLog } from '../../tpt-log-wasm/dist/tpt_log_wasm.js';
+import init, { MicroLog } from '../../tpt-microlog-wasm/dist/tpt_log_wasm.js';
 
 const wasmBytes = readFileSync(
-  join(dirname(fileURLToPath(import.meta.url)), '../../tpt-log-wasm/dist/tpt_log_wasm_bg.wasm'),
+  join(dirname(fileURLToPath(import.meta.url)), '../../tpt-microlog-wasm/dist/tpt_log_wasm_bg.wasm'),
 );
 
 // A tiny receiver that prints every batch it gets.

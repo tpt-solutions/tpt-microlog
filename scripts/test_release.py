@@ -18,17 +18,17 @@ SCRIPT = HERE / "release.py"
 FILES = [
     "Cargo.toml",
     "CHANGELOG.md",
-    "tpt-log-wasm/package.json",
-    "tpt-log-py/python/tpt_microlog/__init__.py",
+    "tpt-microlog-wasm/package.json",
+    "tpt-microlog-py/python/tpt_microlog/__init__.py",
     "tpt-log-go/README.md",
 ]
 
 
 def tracked_manifests():
     out = []
-    for p in sorted(REPO.glob("tpt-log-*/Cargo.toml")):
+    for p in sorted(REPO.glob("tpt-microlog-*/Cargo.toml")):
         out.append(p.relative_to(REPO).as_posix())
-    for p in sorted(REPO.glob("tpt-log-*/CHANGELOG.md")):
+    for p in sorted(REPO.glob("tpt-microlog-*/CHANGELOG.md")):
         out.append(p.relative_to(REPO).as_posix())
     return out
 
@@ -69,8 +69,8 @@ class ReleaseScript(unittest.TestCase):
             if rel.endswith("Cargo.toml"):
                 text = (self.tmp / rel).read_text(encoding="utf-8")
                 self.assertNotIn(f'version = "{old}"', text, rel)
-        self.assertIn('"version": "9.8.7"', (self.tmp / "tpt-log-wasm/package.json").read_text(encoding="utf-8"))
-        self.assertIn('__version__ = "9.8.7"', (self.tmp / "tpt-log-py/python/tpt_microlog/__init__.py").read_text(encoding="utf-8"))
+        self.assertIn('"version": "9.8.7"', (self.tmp / "tpt-microlog-wasm/package.json").read_text(encoding="utf-8"))
+        self.assertIn('__version__ = "9.8.7"', (self.tmp / "tpt-microlog-py/python/tpt_microlog/__init__.py").read_text(encoding="utf-8"))
         self.assertIn("-version v9.8.7", (self.tmp / "tpt-log-go/README.md").read_text(encoding="utf-8"))
         changelog = (self.tmp / "CHANGELOG.md").read_text(encoding="utf-8")
         self.assertIn("## [Unreleased]\n\n## [9.8.7] - 2030-01-02\n", changelog.replace("\r\n", "\n"))
@@ -110,7 +110,7 @@ class ReleaseScript(unittest.TestCase):
         self.assertEqual(run(self.tmp, "9.8.8", "--no-lock", "--allow-empty").returncode, 0)
 
     def test_check_detects_drift(self):
-        pkg = self.tmp / "tpt-log-wasm/package.json"
+        pkg = self.tmp / "tpt-microlog-wasm/package.json"
         pkg.write_text(pkg.read_text(encoding="utf-8").replace(f'"version": "{self.current()}"', '"version": "0.0.9"'), encoding="utf-8")
         r = run(self.tmp, "--check")
         self.assertEqual(r.returncode, 1)

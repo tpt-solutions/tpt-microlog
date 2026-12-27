@@ -6,7 +6,7 @@
     "test": "node --test"
   },
   "dependencies": {
-    "tpt-microlog": "file:../../../tpt-log-wasm",
+    "tpt-microlog": "file:../../../tpt-microlog-wasm",
     "winston": "^3.17.0"
   }
 }

@@ -2,6 +2,13 @@
 name = "tpt-microlog-axum-example"
 version = "0.1.0"
 edition = "2021"
+description = "Example: tpt-microlog wired into an axum HTTP service with graceful shutdown."
+readme = "README.md"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/tpt-solutions/tpt-microlog"
+homepage = "https://github.com/tpt-solutions/tpt-microlog/tree/master/examples/frameworks/axum"
+keywords = ["logging", "axum", "telemetry", "example", "http"]
+categories = ["web-programming::http-server", "development-tools::debugging"]
 publish = false
 
 # A standalone crate: not a member of the tpt-microlog workspace, so building
@@ -11,8 +18,8 @@ publish = false
 [dependencies]
 axum = "0.8"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "net"] }
-tpt-log-core = { path = "../../../tpt-log-core" }
-tpt-log-transport = { path = "../../../tpt-log-transport" }
+tpt-microlog-core = { path = "../../../tpt-microlog-core" }
+tpt-microlog-transport = { path = "../../../tpt-microlog-transport" }
 serde_json = "1"
 
 [dev-dependencies]

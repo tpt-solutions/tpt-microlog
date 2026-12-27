@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/tpt-solutions/tpt-microlog/master/tpt-log-core/tpt-log.schema.json
+#:schema https://raw.githubusercontent.com/tpt-solutions/tpt-microlog/master/tpt-microlog-core/tpt-log.schema.json
 # Pull model: the app serves /metrics itself; Prometheus scrapes it.
 # Bind on all interfaces so a Prometheus container can reach the host process,
 # and avoid 9090 (Prometheus' own port).

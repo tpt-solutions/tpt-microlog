@@ -4,7 +4,7 @@
 //	go run github.com/tpt-solutions/tpt-microlog/tpt-log-go/cmd/fetchlib@v0.1.0 -version v0.1.0
 //
 // It then prints the CGO_LDFLAGS to use. Without a prebuilt library for your
-// platform, build one with `cargo build --release -p tpt-log-ffi`.
+// platform, build one with `cargo build --release -p tpt-microlog-ffi`.
 package main
 
 import (

@@ -3,7 +3,7 @@
 //! The backend comes from `tpt-log.toml` / `TPT_LOG_*`, for example
 //! `TPT_LOG_BACKEND=console cargo run`.
 
-use tpt_log_transport::Builder;
+use tpt_microlog_transport::Builder;
 use tpt_microlog_axum_example::app;
 
 #[tokio::main]

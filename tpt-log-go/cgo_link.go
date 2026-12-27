@@ -13,7 +13,7 @@ package microlog
 // runtime needs on each platform follow the library itself.
 //
 // The C header is vendored in this directory (tpt_microlog.h); a CI check keeps
-// it identical to tpt-log-ffi/include/tpt_microlog.h.
+// it identical to tpt-microlog-ffi/include/tpt_microlog.h.
 
 /*
 #cgo LDFLAGS: -ltpt_log_ffi

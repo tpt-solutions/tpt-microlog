@@ -144,11 +144,11 @@ tpt-microlog/
 ├── deny.toml              # cargo-deny configuration
 ├── LICENSE-MIT
 ├── LICENSE-APACHE
-├── tpt-log-core/          # Pure Rust. Logging API, batching, compression, retry.
-├── tpt-log-transport/     # Transport layer. HTTP, gRPC, UDP, TCP, file.
-├── tpt-log-ffi/           # C ABI boundary. Opaque handles, error codes.
-├── tpt-log-py/            # PyO3 wrapper. Python integration.
-├── tpt-log-wasm/          # wasm-bindgen wrapper. Browser/edge integration.
+├── tpt-microlog-core/          # Pure Rust. Logging API, batching, compression, retry.
+├── tpt-microlog-transport/     # Transport layer. HTTP, gRPC, UDP, TCP, file.
+├── tpt-microlog-ffi/           # C ABI boundary. Opaque handles, error codes.
+├── tpt-microlog-py/            # PyO3 wrapper. Python integration.
+├── tpt-microlog-wasm/          # wasm-bindgen wrapper. Browser/edge integration.
 ├── tpt-log-go/            # cgo wrapper. Go integration.
 └── tests/                 # Integration tests across all language boundaries.
 
@@ -181,7 +181,7 @@ tpt-microlog/
 
 This ensures zero log loss, even if the application crashes or the network is down for hours.
 5. Key Components & Implementation Details
-5.1 Logging API (tpt-log-core)
+5.1 Logging API (tpt-microlog-core)
 The logging API is designed to be:
 Fast: Lock-free queue, minimal allocations.
 Simple: Just log.info("message") or log.metric("cpu_usage", 42.5).
@@ -196,7 +196,7 @@ Implementation:
 Uses crossbeam for lock-free multi-producer, single-consumer queue.
 Background thread consumes from queue and batches logs.
 Configurable via tpt-log.toml or environment variables.
-5.2 Batching & Compression (tpt-log-core)
+5.2 Batching & Compression (tpt-microlog-core)
 Batching Strategy:
 Time-based: Flush every 1 second (configurable).
 Size-based: Flush when batch reaches 100 logs (configurable).
@@ -209,7 +209,7 @@ Why Compression?
 Reduces network bandwidth by 90%.
 Reduces disk I/O for WAL (Write-Ahead Log).
 Critical for high-volume logging (millions of logs/sec).
-5.3 Transport Layer (tpt-log-transport)
+5.3 Transport Layer (tpt-microlog-transport)
 Supported Protocols:
 HTTP/HTTPS: POST JSON or protobuf to any endpoint. Supports Datadog, Elasticsearch, custom APIs.
 gRPC: High-performance binary protocol. Supports OpenTelemetry Collector, custom gRPC servers.
@@ -423,11 +423,11 @@ Implement UDP transport (fire-and-forget).
 Implement TCP transport (reliable, ordered).
 Implement file transport (JSONL format).
 Phase 5: Python Wrapper
-Build tpt-log-py using PyO3.
+Build tpt-microlog-py using PyO3.
 Set up GitHub Actions to build and publish wheels to PyPI.
 Write Python documentation and examples.
 Phase 6: WASM Wrapper
-Build tpt-log-wasm using wasm-bindgen.
+Build tpt-microlog-wasm using wasm-bindgen.
 Implement browser-specific APIs (fetch API for HTTP).
 Optimize binary size with wasm-opt -Oz.
 Publish to npm.

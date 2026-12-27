@@ -2,7 +2,7 @@
 
 Build and install the wrapper first:
 
-    cd tpt-log-py && maturin develop   # inside a virtualenv
+    cd tpt-microlog-py && maturin develop   # inside a virtualenv
 
 Then run:
 

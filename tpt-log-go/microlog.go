@@ -1,20 +1,20 @@
 // Package microlog provides Go bindings for tpt-microlog, the microscopic
 // telemetry & log router (https://github.com/tpt-solutions/tpt-microlog).
 //
-// The binding wraps the C ABI exported by the tpt-log-ffi crate via cgo, so a
+// The binding wraps the C ABI exported by the tpt-microlog-ffi crate via cgo, so a
 // native tpt-microlog library must be available at link time:
 //
-//	cargo build --release -p tpt-log-ffi
+//	cargo build --release -p tpt-microlog-ffi
 //
 // Point cgo at the header and library when they are not on the default
 // search paths:
 //
-//	export CGO_CFLAGS="-I/path/to/tpt-log-ffi/include"
+//	export CGO_CFLAGS="-I/path/to/tpt-microlog-ffi/include"
 //	export CGO_LDFLAGS="-L/path/to/target/release"
 //
 // Linux/macOS link against the shared or static archive directly
 // (-ltpt_log_ffi). On Windows, build the library with the GNU toolchain
-// (cargo build --release -p tpt-log-ffi --target x86_64-pc-windows-gnu) and
+// (cargo build --release -p tpt-microlog-ffi --target x86_64-pc-windows-gnu) and
 // link it statically:
 //
 //	export CGO_LDFLAGS="-L.../target/x86_64-pc-windows-gnu/release \

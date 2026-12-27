@@ -143,7 +143,7 @@ func extract(archive []byte, dest string) error {
 func fetch(o options) error {
 	key := o.goos + "_" + o.goarch
 	if !supported[key] {
-		return fmt.Errorf("no prebuilt library for %s (supported: linux/darwin amd64+arm64, windows amd64); build it with `cargo build --release -p tpt-log-ffi`", key)
+		return fmt.Errorf("no prebuilt library for %s (supported: linux/darwin amd64+arm64, windows amd64); build it with `cargo build --release -p tpt-microlog-ffi`", key)
 	}
 	if o.client == nil {
 		o.client = &http.Client{Timeout: 5 * time.Minute}

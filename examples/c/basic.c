@@ -2,8 +2,8 @@
 //
 // Build the static library, then compile against the header:
 //
-//   cargo build --release -p tpt-log-ffi
-//   cl /I tpt-log-ffi\include examples\c\basic.c /link target\release\tpt_log_ffi.lib ...
+//   cargo build --release -p tpt-microlog-ffi
+//   cl /I tpt-microlog-ffi\include examples\c\basic.c /link target\release\tpt_log_ffi.lib ...
 //
 // (see README for full per-platform build commands)
 #include <stdio.h>

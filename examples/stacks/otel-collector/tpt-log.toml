@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/tpt-solutions/tpt-microlog/master/tpt-log-core/tpt-log.schema.json
+#:schema https://raw.githubusercontent.com/tpt-solutions/tpt-microlog/master/tpt-microlog-core/tpt-log.schema.json
 # gRPC to the collector (port 4317):
 preset = "otel-collector"
 service = "demo-app"

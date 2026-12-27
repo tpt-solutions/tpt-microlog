@@ -1,0 +1,37 @@
+[package]
+name = "tpt-microlog-transport"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "Transport layer for tpt-microlog: HTTP/gRPC/UDP/TCP/file, backend adapters, retry + WAL integration."
+readme = "README.md"
+homepage = "https://github.com/tpt-solutions/tpt-microlog/tree/master/tpt-microlog-transport"
+documentation = "https://docs.rs/tpt-microlog-transport"
+keywords = ["logging", "telemetry", "opentelemetry", "datadog", "transport"]
+categories = ["network-programming", "development-tools::debugging", "asynchronous", "web-programming::http-client", "api-bindings"]
+
+[dependencies]
+tpt-microlog-core = { path = "../tpt-microlog-core", version = "0.1.0" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+zstd = { workspace = true }
+crossbeam-channel = { workspace = true }
+thiserror = { workspace = true }
+reqwest = { workspace = true }
+tokio = { workspace = true }
+tonic = { workspace = true }
+prost = { workspace = true }
+base64 = { workspace = true }
+
+hmac = { workspace = true }
+sha2 = { workspace = true }
+
+[build-dependencies]
+tonic-build = "0.12"
+
+[dev-dependencies]
+tempfile = "3"
+tpt-microlog-core = { path = "../tpt-microlog-core", version = "0.1.0", features = ["test-utils"] }
