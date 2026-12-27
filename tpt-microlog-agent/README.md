@@ -70,7 +70,7 @@ not lose accepted records.
 ## Containers
 
 ```dockerfile
-# tpt-microlog-agent/Dockerfile (build from the repository root)
+# Example Dockerfile, not shipped in the repository. Save it at the repository root and build there.
 FROM rust:1.89 AS build
 WORKDIR /src
 COPY . .
