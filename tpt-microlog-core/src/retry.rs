@@ -46,10 +46,8 @@ impl RetryPolicy {
         if !self.jitter || backoff <= 1 {
             return backoff;
         }
-        use rand::Rng;
-        let mut rng = rand::thread_rng();
         let half = backoff / 2;
-        half + rng.gen_range(0..=backoff - half)
+        half + crate::rng::range_inclusive(0, backoff - half)
     }
 
     /// Sleep for the jittered delay associated with `failures` so far.

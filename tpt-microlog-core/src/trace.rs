@@ -30,8 +30,6 @@ use std::cell::RefCell;
 use std::sync::Arc;
 use std::time::Instant;
 
-use rand::Rng;
-
 use crate::MicroLog;
 
 /// A W3C trace-context identity: 128-bit trace id, 64-bit span id, sampled flag.
@@ -46,9 +44,9 @@ pub struct TraceContext {
 }
 
 fn random_hex(bytes: usize) -> String {
-    let mut rng = rand::thread_rng();
     loop {
-        let raw: Vec<u8> = (0..bytes).map(|_| rng.gen()).collect();
+        let mut raw = vec![0u8; bytes];
+        crate::rng::fill_bytes(&mut raw);
         if raw.iter().any(|b| *b != 0) {
             return raw.iter().map(|b| format!("{b:02x}")).collect();
         }

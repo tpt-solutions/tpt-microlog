@@ -182,10 +182,7 @@ impl EntryProcessor {
             }
         }
         if rate < 1.0 {
-            let roll = {
-                use rand::Rng;
-                rand::thread_rng().gen::<f64>()
-            };
+            let roll = crate::rng::next_f64();
             if roll > rate {
                 return Decision::Sampled;
             }

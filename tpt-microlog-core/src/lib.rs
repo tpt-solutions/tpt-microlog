@@ -19,6 +19,7 @@ pub mod log_type;
 pub mod microlog;
 pub mod queue;
 pub mod redact;
+mod rng;
 pub mod retry;
 mod sync;
 pub mod trace;

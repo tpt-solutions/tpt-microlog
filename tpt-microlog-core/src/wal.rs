@@ -201,10 +201,7 @@ impl Wal {
         let now = crate::entry::now_millis();
         let seq = self.seq.fetch_add(1, Ordering::Relaxed);
         let pid = std::process::id();
-        let rand_hex: u32 = {
-            use rand::Rng;
-            rand::thread_rng().gen()
-        };
+        let rand_hex = crate::rng::next_u64() as u32;
         self.dir.join(format!(
             "{now:020}-{pid}-{seq:04}-{rand_hex:08x}.{}",
             default_ext()
