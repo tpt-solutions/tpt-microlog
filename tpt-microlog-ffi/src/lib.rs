@@ -516,7 +516,11 @@ pub unsafe extern "C" fn tpt_log_stats_json(
             return codes::NULL_ARGUMENT;
         }
         let (counters, queued, inflight) = if handle.is_null() {
-            (tpt_microlog_core::microlog::Stats::default().counters(), 0, 0)
+            (
+                tpt_microlog_core::microlog::Stats::default().counters(),
+                0,
+                0,
+            )
         } else {
             // SAFETY: caller contract (live handle or NULL).
             let inner = unsafe { &(*handle).inner };
