@@ -188,11 +188,11 @@
 - [x] TLS/proxy config (`ca_cert`, `proxy`); OTLP/HTTP; Loki; Splunk HEC
 
 ### Examples & templates
-- [x] `examples/stacks/`: ELK, Loki+Grafana, OTel Collector, Prometheus+Grafana (docker-compose + dashboards) — configs written; only the Prometheus app side verified, containers not started
+- [x] `examples/stacks/`: ELK, Loki+Grafana, OTel Collector, Prometheus+Grafana (docker-compose + dashboards) — all four started on Docker Desktop and checked against each backend (ELK docs indexed, Loki streams queried, OTel collector printed records over gRPC and OTLP/HTTP, Prometheus target UP and Grafana data source working). Running them found and fixed a Loki 400 (metadata and nanosecond timestamps), the OTLP gRPC service path and field numbers, `service.name`, and a missing `enrichment` in the Loki config
 - [x] `examples/frameworks/`: FastAPI, Flask, Django, Express, Next.js, Gin, net/http, Axum, AWS Lambda, Cloudflare Worker, CLI tool (all tested locally; Cloudflare Worker also run under `wrangler dev`, Next.js also run under `next start`)
 - [x] `examples/recipes/`: request-id correlation, PII redaction, sampling noisy DEBUG, offline-first WAL demo, migration from `logging`
 - [x] Recipes: migration from winston and zap (winston 1/1 and zap 2/2 tests pass; listed in `examples/recipes/README.md`)
-- [ ] Starter templates per language (cookiecutter/degit), GitHub template repo, `.env.example`, Dockerfile + K8s ConfigMap/Helm snippets (Python and Node worker templates, `.env.example`, Dockerfiles and a K8s Job are in `templates/`; tests pass but images are not built and no Helm chart, Go template or GitHub template repo exists yet)
+- [ ] Starter templates per language (cookiecutter/degit), GitHub template repo, `.env.example`, Dockerfile + K8s ConfigMap/Helm snippets (Python and Node worker templates, `.env.example`, Dockerfiles and a K8s Job are in `templates/`; tests pass; both images built and run with local packages passed in via `--build-arg`, clean batch exit 0, failing job exit 1; no Helm chart, Go template or GitHub template repo exists yet)
 - [x] `tpt-log.toml` gallery in `docs/` (parsed and validated by a test)
 
 ### Distribution & docs
@@ -201,7 +201,8 @@
 - [x] Release automation: `scripts/release.py` (bump + changelog roll, tested) and `release.yml` (binaries, SBOM, Sigstore signing, draft release). Workflow not run on GitHub yet
 - [x] Docs site (mdBook, `docs/book`): quickstarts, backend cookbook, "delivery guarantees explained", troubleshooting, benchmark methodology. Builds with no broken links; hosting/deployment not set up
 - [x] README: badges, corrected delivery-guarantee wording
-- [ ] README: 30-second demo GIF; registry badges once the packages are published
+- [x] README: demo GIF (`docs/demo.gif`, replays captured console output of `examples/stacks/demo.py`)
+- [ ] README: registry badges once the packages are published
 - [x] `CONTRIBUTING.md` (issues only), issue forms (no PR template: PRs are not accepted), `CHANGELOG.md`
 
 ## Phase 12 — Differentiators (pick 2-3)

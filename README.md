@@ -5,6 +5,10 @@
 
 **The microscopic telemetry & log router. Reliable delivery, zero infrastructure.**
 
+![tpt-microlog demo: a Python process writing logs and metrics through the console backend](docs/demo.gif)
+
+The animation replays the captured output of `examples/stacks/demo.py` with the console backend.
+
 `tpt-microlog` is an ultra-lightweight, embeddable logging and metrics engine written in pure Rust with bindings for **Python, JavaScript/WASM, Go, C/C++, and Rust**. It batches, compresses (zstd), and retries log delivery until your logs actually arrive — no sidecar collector, no heavy SDK.
 
 ```python
