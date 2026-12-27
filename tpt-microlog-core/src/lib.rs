@@ -5,6 +5,7 @@
 //! retry. Network transports live in `tpt-microlog-transport` and plug in through
 //! the [`Transport`] trait.
 
+pub mod b64;
 pub mod batch;
 pub mod config;
 pub mod diag;

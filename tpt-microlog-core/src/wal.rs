@@ -3,10 +3,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 use std::sync::Arc;
 
-use base64::engine::general_purpose::STANDARD as B64;
-use base64::Engine as _;
 use crate::sync::Mutex;
-
 use crate::CompressedBatch;
 
 /// One persisted batch frame (spec §5.4).
@@ -42,11 +39,11 @@ impl WalFrame {
         });
         buf.extend_from_slice(&self.entry_count.to_be_bytes());
         buf.extend_from_slice(&self.bytes);
-        B64.encode(buf)
+        crate::b64::encode(buf)
     }
 
     pub fn decode(line: &str) -> Option<WalFrame> {
-        let raw = B64.decode(line.trim()).ok()?;
+        let raw = crate::b64::decode(line.trim()).ok()?;
         if raw.is_empty() {
             return None;
         }
@@ -532,11 +529,11 @@ mod tests {
 
     #[test]
     fn legacy_frames_still_decode() {
-        let line = B64.encode([LEGACY_COMPRESSED, 1, 2, 3]);
+        let line = crate::b64::encode([LEGACY_COMPRESSED, 1, 2, 3]);
         let f = WalFrame::decode(&line).unwrap();
         assert!(f.compressed);
         assert_eq!(f.entry_count, 0);
-        let line = B64.encode([LEGACY_RAW, 9]);
+        let line = crate::b64::encode([LEGACY_RAW, 9]);
         let f = WalFrame::decode(&line).unwrap();
         assert!(!f.compressed);
     }

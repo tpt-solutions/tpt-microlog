@@ -11,8 +11,7 @@
 //! - auth: `api_key` → `Authorization: ApiKey <key>` (base64-encoded key as
 //!   issued by Elasticsearch), `es_basic_auth` (`"user:pass"`) → Basic.
 
-use base64::engine::general_purpose::STANDARD as B64;
-use base64::Engine as _;
+use tpt_microlog_core::b64;
 
 use tpt_microlog_core::{CompressedBatch, Config, LogEntry, Transport, TransportError};
 
@@ -166,7 +165,7 @@ impl ElasticsearchAdapter {
         if let Some(auth) = &config.es_basic_auth {
             headers.push((
                 "Authorization".to_string(),
-                format!("Basic {}", B64.encode(auth.expose().as_bytes())),
+                format!("Basic {}", b64::encode(auth.expose().as_bytes())),
             ));
         }
         Ok(Self {
@@ -269,7 +268,7 @@ mod tests {
             .collect();
         assert_eq!(auths.len(), 2, "{auths:?}");
         assert_eq!(auths[0].1, "ApiKey a2V5OnZhbHVl");
-        assert_eq!(auths[1].1, format!("Basic {}", B64.encode(b"user:pass")));
+        assert_eq!(auths[1].1, format!("Basic {}", b64::encode(b"user:pass")));
     }
 
     #[test]
