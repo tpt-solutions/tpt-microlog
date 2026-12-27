@@ -81,11 +81,13 @@ fn failed_delivery_lands_in_wal_and_is_retried() {
     cfg.retry_base_ms = 5;
     cfg.wal_retry_interval_ms = 20;
     // WAL files live in a per-identity namespace directory.
-    let wal_dir = cfg.resolved_wal_dir().join(tpt_microlog_core::wal::namespace(
-        cfg.service.as_deref(),
-        &cfg.backend,
-        cfg.endpoint.as_deref(),
-    ));
+    let wal_dir = cfg
+        .resolved_wal_dir()
+        .join(tpt_microlog_core::wal::namespace(
+            cfg.service.as_deref(),
+            &cfg.backend,
+            cfg.endpoint.as_deref(),
+        ));
 
     let failing = Arc::new(FailingTransport::default());
     let log = MicroLog::new(cfg.clone(), failing.clone());
