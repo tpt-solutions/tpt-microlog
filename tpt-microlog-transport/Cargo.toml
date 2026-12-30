@@ -27,7 +27,7 @@ hmac = { workspace = true }
 sha2 = { workspace = true }
 
 [build-dependencies]
-tonic-build = "0.13"
+tonic-build = "0.14"
 # Bundled protoc, so building from source needs no system protobuf-compiler.
 protoc-bin-vendored = "3"
 
